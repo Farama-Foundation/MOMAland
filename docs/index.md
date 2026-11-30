@@ -45,7 +45,7 @@ release_notes
 Contribute to the Docs <https://github.com/Farama-Foundation/momaland/tree/master/docs/>
 ```
 
-```{project-logo} _static/img/momaland-text.png
+```{project-logo} _static/img/momaland-text-transparent.png
 :alt: MOMAland Logo
 :class: farama-black-logo-invert
 ```
