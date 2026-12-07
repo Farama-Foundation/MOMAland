@@ -17,7 +17,7 @@ firstpage:
 | Reward Space | Box([-2.100e+02 -1.567e-02], [0.46 0.  ], (2,), float32) |
 | Import | `momaland.envs.momultiwalker_stability_v0` |
 
-A sister environment to [MO-Multiwalker](https://momaland.farama.org/environments/momultiwalker), which is the MO adaptation of the [Multiwalker](https://pettingzoo.farama.org/environments/sisl/multiwalker/) environment from PettingZoo.
+A multi-objective adaptation of the [Multiwalker](https://pettingzoo.farama.org/environments/sisl/multiwalker/) environment from PettingZoo.
 
 ## Observation Space
 See [PettingZoo documentation](https://pettingzoo.farama.org/environments/sisl/multiwalker/#observation-space).
