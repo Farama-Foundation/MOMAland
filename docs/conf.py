@@ -99,7 +99,7 @@ html_favicon = "_static/img/favicon.svg"
 html_theme_options = {
     "light_logo": "img/momaland.svg",
     "dark_logo": "img/momaland-white.svg",
-    # "gtag": "G-Q4EGMJ3R24",
+    "gtag": "G-XB1405C23B",
     "versioning": True,
     "source_repository": "https://github.com/Farama-Foundation/momaland",
     "description": "MOMAland is a standardized API and a suite of environments for multi-objective multi-agent reinforcement learning (MOMARL)",
