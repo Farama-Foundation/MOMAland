@@ -5,7 +5,11 @@
 [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 
 <p align="center">
-    <img src="https://raw.githubusercontent.com/Farama-Foundation/MOMAland/main/readme-logo-grey.png" width="500px"/>
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/_static/img/momaland-text-transparent-white.png">
+      <source media="(prefers-color-scheme: light)" srcset="docs/_static/img/momaland-text-transparent.png">
+      <img alt="MOMAland" src="https://raw.githubusercontent.com/Farama-Foundation/MOMAland/main/docs/_static/img/momaland-text-transparent.png" width="500px">
+    </picture>
 </p>
 
 <!-- start elevator-pitch -->
