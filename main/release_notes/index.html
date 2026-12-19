@@ -1,6 +1,80 @@
 <!doctype html>
 <html class="no-js" lang="en" data-content_root="../">
   <head><meta charset="utf-8"/>
+    
+      <script>
+  (() => {
+    const measurementId = "G-XB1405C23B";
+    const storageKey = "acceptedCookieAlert";
+    let enabled = false;
+
+    const enableAnalytics = () => {
+      if (enabled) return;
+      enabled = true;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+      // Queue configuration before loading Google's async script, so it cannot
+      // observe an unconfigured tag. Nothing is sent before the visitor allows it.
+      window.gtag("js", new Date());
+      window.gtag("config", measurementId);
+      const script = document.createElement("script");
+      script.async = true;
+      script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(measurementId);
+      document.head.appendChild(script);
+    };
+
+    let consent = null;
+    try {
+      consent = localStorage.getItem(storageKey);
+    } catch (_) {
+      // When storage is blocked, require a choice for each page visit.
+    }
+    if (consent === "true") {
+      enableAnalytics();
+      return;
+    }
+    if (consent === "false") return;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const boxElem = document.createElement("div");
+      boxElem.classList.add("cookie-alert");
+      const containerElem = document.createElement("div");
+      containerElem.classList.add("cookie-alert__container");
+      const textElem = document.createElement("p");
+      textElem.innerHTML = 'This page uses <a href="https://analytics.google.com/">Google Analytics</a> to collect statistics.';
+      containerElem.appendChild(textElem);
+
+      const choose = (allowed) => {
+        try {
+          localStorage.setItem(storageKey, String(allowed));
+        } catch (_) {
+          // Still honor the choice on this page if it cannot be persisted.
+        }
+        boxElem.remove();
+        if (allowed) enableAnalytics();
+      };
+      const declineBtn = Object.assign(document.createElement("button"), {
+        innerText: "Deny",
+        className: "farama-btn cookie-alert__button",
+        id: "cookie-alert__decline",
+        type: "button",
+      });
+      declineBtn.addEventListener("click", () => choose(false));
+      const acceptBtn = Object.assign(document.createElement("button"), {
+        innerText: "Allow",
+        className: "farama-btn cookie-alert__button",
+        id: "cookie-alert__accept",
+        type: "button",
+      });
+      acceptBtn.addEventListener("click", () => choose(true));
+      containerElem.appendChild(declineBtn);
+      containerElem.appendChild(acceptBtn);
+      boxElem.appendChild(containerElem);
+      document.body.appendChild(boxElem);
+    }, { once: true });
+  })();
+</script>
+    
     <meta name="viewport" content="width=device-width,initial-scale=1"/>
     <meta name="color-scheme" content="light dark">
     <meta name="description" content="MOMAland is a standardized API and a suite of environments for multi-objective multi-agent reinforcement learning (MOMARL)">
@@ -12,7 +86,7 @@
 <link rel="alternate" type="text/markdown" href="../release_notes.md" /><link rel="index" title="Index" href="../genindex/" /><link rel="search" title="Search" href="../search/" /><link rel="prev" title="Learning algorithms" href="../tutorials/learning_algorithms/" />
         <link rel="canonical" href="https://momaland.farama.org/release_notes/" />
 
-    <link rel="shortcut icon" href="../_static/favicon.svg"/><!-- Generated with Sphinx 7.4.7 and Celshast 0.0.3 -->
+    <link rel="shortcut icon" href="../_static/favicon.svg"/><!-- Generated with Sphinx 9.1.1 and Celshast 0.0.4 -->
         <title>Release Notes - MOMAland Documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/celshast.css?v=c1bb3f29" />
@@ -309,167 +383,209 @@
             
             <section class="tex2jax_ignore mathjax_ignore" id="release-notes">
 <h1>Release Notes<a class="headerlink" href="#release-notes" title="Link to this heading">¶</a></h1>
-<section id="release-v0-3-0">
-<h2>v0.3.0<a class="headerlink" href="#release-v0-3-0" title="Link to this heading">¶</a></h2>
-<p><em>Released on 2026-11-03 - <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/releases/tag/v0.3.0">GitHub</a> - <a class="reference external" href="https://pypi.org/project/momaland/v0.3.0/">PyPI</a></em></p>
-<h1>Python 3.11–3.13 support</h1>
-<h2>Breaking changes</h2>
-<ul>
-<li>Dropped Python 3.9 (<a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="3239067616" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/68" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/68/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/68">#68</a>) and 3.10 (<a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="5773304165" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/104" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/104/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/104">#104</a>); MOMAland now requires Python &gt;=3.11</li>
-<li>Require NumPy &gt;=2.0 (<a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="4749122245" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/88" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/88/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/88">#88</a>); dependency minimums raised (see below)</li>
+<section id="release-0-3-0">
+<h2>v0.3.0<a class="headerlink" href="#release-0-3-0" title="Link to this heading">¶</a></h2>
+<p><em>Released on 2026-11-03 - <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/releases/tag/v0.3.0">GitHub</a> - <a class="reference external" href="https://pypi.org/project/momaland/0.3.0/">PyPI</a></em></p>
+<section id="python-3-113-13-support">
+<span id="python-311313-support"></span><h3>Python 3.11–3.13 support<a class="headerlink" href="#python-3-113-13-support" title="Link to this heading">¶</a></h3>
+<section id="breaking-changes">
+<span id="breaking-changes"></span><h4>Breaking changes<a class="headerlink" href="#breaking-changes" title="Link to this heading">¶</a></h4>
+<ul class="simple">
+<li><p>Dropped Python 3.9 (#68) and 3.10 (#104); MOMAland now requires Python &gt;=3.11</p></li>
+<li><p>Require NumPy &gt;=2.0 (#88); dependency minimums raised (see below)</p></li>
 </ul>
-<h2>New features</h2>
-<ul>
-<li>Python 3.13 support (<a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="4749122245" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/88" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/88/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/88">#88</a>)</li>
-<li>Switched from pygame to the maintained pygame-ce fork (<a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="4748576137" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/81" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/81/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/81">#81</a>)</li>
+</section>
+<section id="new-features">
+<span id="new-features"></span><h4>New features<a class="headerlink" href="#new-features" title="Link to this heading">¶</a></h4>
+<ul class="simple">
+<li><p>Python 3.13 support (#88)</p></li>
+<li><p>Switched from pygame to the maintained pygame-ce fork (#81)</p></li>
 </ul>
-<h2>Bug fixes</h2>
-<ul>
-<li>Parallel <code>step</code> now returns terminations before truncations in gem_mining, item_gathering and route_choice (<a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="6011169671" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/107" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/107/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/107">#107</a>)</li>
+</section>
+<section id="bug-fixes">
+<span id="bug-fixes"></span><h4>Bug fixes<a class="headerlink" href="#bug-fixes" title="Link to this heading">¶</a></h4>
+<ul class="simple">
+<li><p>Parallel <code class="docutils literal notranslate"><span class="pre">step</span></code> now returns terminations before truncations in gem_mining, item_gathering and route_choice (#107)</p></li>
 </ul>
-<h2>Maintenance</h2>
-<ul>
-<li>Dependency minimums raised so every declared floor is installable on Python 3.11–3.13: <code>pettingzoo&gt;=1.24.4</code>, <code>numpy&gt;=2.1</code>, <code>pygame-ce&gt;=2.5.1</code>, <code>pillow&gt;=10.4</code> (<a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="6180256741" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/109" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/109/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/109">#109</a>)</li>
-<li>Declared the <code>PyOpenGL</code> dependency used by CrazyRL rendering (<a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="6180256741" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/109" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/109/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/109">#109</a>)</li>
-<li><code>wandb</code> moved to the <code>learning</code> extra (<a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="4749119512" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/87" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/87/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/87">#87</a>)</li>
-<li>Lighter pygame init in connect4, item_gathering and crazyrl (<a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="4748707559" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/83" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/83/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/83">#83</a>)</li>
-<li>Route-choice networks load with an explicit <code>links</code> edge key (<a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="4748576137" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/81" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/81/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/81">#81</a>)</li>
-<li>CI: pre-commit runs on Python 3.11 (<a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="6178903349" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/108" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/108/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/108">#108</a>), updated GitHub Actions</li>
+</section>
+<section id="maintenance">
+<span id="maintenance"></span><h4>Maintenance<a class="headerlink" href="#maintenance" title="Link to this heading">¶</a></h4>
+<ul class="simple">
+<li><p>Dependency minimums raised so every declared floor is installable on Python 3.11–3.13: <code class="docutils literal notranslate"><span class="pre">pettingzoo&gt;=1.24.4</span></code>, <code class="docutils literal notranslate"><span class="pre">numpy&gt;=2.1</span></code>, <code class="docutils literal notranslate"><span class="pre">pygame-ce&gt;=2.5.1</span></code>, <code class="docutils literal notranslate"><span class="pre">pillow&gt;=10.4</span></code> (#109)</p></li>
+<li><p>Declared the <code class="docutils literal notranslate"><span class="pre">PyOpenGL</span></code> dependency used by CrazyRL rendering (#109)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">wandb</span></code> moved to the <code class="docutils literal notranslate"><span class="pre">learning</span></code> extra (#87)</p></li>
+<li><p>Lighter pygame init in connect4, item_gathering and crazyrl (#83)</p></li>
+<li><p>Route-choice networks load with an explicit <code class="docutils literal notranslate"><span class="pre">links</span></code> edge key (#81)</p></li>
+<li><p>CI: pre-commit runs on Python 3.11 (#108), updated GitHub Actions</p></li>
 </ul>
-<h2>Docs</h2>
-<ul>
-<li>Alphabetized the all-environments table (<a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="4756302294" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/91" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/91/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/91">#91</a>)</li>
-<li>Docs versioning fixes (<a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="4762856309" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/92" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/92/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/92">#92</a>), theme update (<a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="4921195871" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/93" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/93/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/93">#93</a>), reference info (<a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="4965773474" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/94" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/94/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/94">#94</a>)</li>
+</section>
+<section id="docs">
+<span id="docs"></span><h4>Docs<a class="headerlink" href="#docs" title="Link to this heading">¶</a></h4>
+<ul class="simple">
+<li><p>Alphabetized the all-environments table (#91)</p></li>
+<li><p>Docs versioning fixes (#92), theme update (#93), reference info (#94)</p></li>
 </ul>
-<hr>
-<h2>What's Changed</h2>
-<ul>
-<li>Bump libraries used in the project, remove python 3.9 by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/ffelten/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/ffelten">@ffelten</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="3239067616" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/68" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/68/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/68">#68</a></li>
-<li>Use lightweight pygame init in connect4, item_gathering, crazyrl by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/RewardGuard/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/RewardGuard">@RewardGuard</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="4748707559" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/83" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/83/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/83">#83</a></li>
-<li>Upgrade to pygame-ce, fix CI by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/bgreg/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/bgreg">@bgreg</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="4748576137" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/81" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/81/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/81">#81</a></li>
-<li>Move WandB to learning not general dependency by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/jkterry1/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/jkterry1">@jkterry1</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="4749119512" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/87" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/87/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/87">#87</a></li>
-<li>Bump pytest by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/jkterry1/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/jkterry1">@jkterry1</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="4749169133" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/90" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/90/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/90">#90</a></li>
-<li>Update to Numpy 2.0 and Python 3.13 by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/bgreg/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/bgreg">@bgreg</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="4749122245" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/88" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/88/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/88">#88</a></li>
-<li>Alphabetize the all-environments table to match the sidebar by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/RewardGuard/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/RewardGuard">@RewardGuard</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="4756302294" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/91" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/91/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/91">#91</a></li>
-<li>Deploy main-branch docs under /main/ so the version selector loads by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/BolunDai0216/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/BolunDai0216">@BolunDai0216</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="4762856309" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/92" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/92/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/92">#92</a></li>
-<li>chore(docs): update to use celshast by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/Trenza1ore/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/Trenza1ore">@Trenza1ore</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="4921195871" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/93" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/93/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/93">#93</a></li>
-<li>Removing opengl dependencies by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/jkterry1/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/jkterry1">@jkterry1</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="4749164358" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/89" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/89/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/89">#89</a></li>
-<li>Update maintenance and reference info by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/rradules/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/rradules">@rradules</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="4965773474" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/94" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/94/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/94">#94</a></li>
-<li>Potential fix for code scanning alert no. 3: Workflow does not contain permissions by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/jkterry1/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/jkterry1">@jkterry1</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="5043683785" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/95" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/95/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/95">#95</a></li>
-<li>Potential fix for code scanning alert no. 2: Workflow does not contain permissions by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/jkterry1/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/jkterry1">@jkterry1</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="5043684047" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/96" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/96/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/96">#96</a></li>
-<li>Potential fix for code scanning alert no. 1: Workflow does not contain permissions by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/jkterry1/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/jkterry1">@jkterry1</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="5043684256" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/97" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/97/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/97">#97</a></li>
-<li>Bump actions/download-artifact from 4 to 8 by <a class="user-mention notranslate" data-hovercard-type="organization" data-hovercard-url="/orgs/dependabot/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/dependabot">@dependabot</a>[bot] in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="5043920763" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/98" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/98/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/98">#98</a></li>
-<li>Bump actions/checkout from 2 to 7 by <a class="user-mention notranslate" data-hovercard-type="organization" data-hovercard-url="/orgs/dependabot/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/dependabot">@dependabot</a>[bot] in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="5043920942" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/99" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/99/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/99">#99</a></li>
-<li>Bump actions/upload-artifact from 4 to 7 by <a class="user-mention notranslate" data-hovercard-type="organization" data-hovercard-url="/orgs/dependabot/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/dependabot">@dependabot</a>[bot] in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="5043921157" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/100" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/100/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/100">#100</a></li>
-<li>Bump actions/setup-python from 2 to 7 by <a class="user-mention notranslate" data-hovercard-type="organization" data-hovercard-url="/orgs/dependabot/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/dependabot">@dependabot</a>[bot] in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="5043921517" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/101" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/101/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/101">#101</a></li>
-<li>Drop Python 3.10 support by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/jyotirmaypaliwal/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/jyotirmaypaliwal">@jyotirmaypaliwal</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="5773304165" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/104" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/104/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/104">#104</a></li>
-<li>ci: run pre-commit on Python 3.11 by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/hiazmani/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/hiazmani">@hiazmani</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="6178903349" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/108" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/108/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/108">#108</a></li>
-<li>Return terminations before truncations from parallel step by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/salma2vec/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/salma2vec">@salma2vec</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="6011169671" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/107" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/107/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/107">#107</a></li>
+</section>
+<hr class="docutils" />
+<section id="what-s-changed">
+<span id="whats-changed"></span><h4>What’s Changed<a class="headerlink" href="#what-s-changed" title="Link to this heading">¶</a></h4>
+<ul class="simple">
+<li><p>Bump libraries used in the project, remove python 3.9 by &#64;ffelten in <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/pull/68">https://github.com/Farama-Foundation/MOMAland/pull/68</a></p></li>
+<li><p>Use lightweight pygame init in connect4, item_gathering, crazyrl by &#64;RewardGuard in <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/pull/83">https://github.com/Farama-Foundation/MOMAland/pull/83</a></p></li>
+<li><p>Upgrade to pygame-ce, fix CI by &#64;bgreg in <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/pull/81">https://github.com/Farama-Foundation/MOMAland/pull/81</a></p></li>
+<li><p>Move WandB to learning not general dependency by &#64;jkterry1 in <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/pull/87">https://github.com/Farama-Foundation/MOMAland/pull/87</a></p></li>
+<li><p>Bump pytest by &#64;jkterry1 in <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/pull/90">https://github.com/Farama-Foundation/MOMAland/pull/90</a></p></li>
+<li><p>Update to Numpy 2.0 and Python 3.13 by &#64;bgreg in <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/pull/88">https://github.com/Farama-Foundation/MOMAland/pull/88</a></p></li>
+<li><p>Alphabetize the all-environments table to match the sidebar by &#64;RewardGuard in <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/pull/91">https://github.com/Farama-Foundation/MOMAland/pull/91</a></p></li>
+<li><p>Deploy main-branch docs under /main/ so the version selector loads by &#64;BolunDai0216 in <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/pull/92">https://github.com/Farama-Foundation/MOMAland/pull/92</a></p></li>
+<li><p>chore(docs): update to use celshast by &#64;Trenza1ore in <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/pull/93">https://github.com/Farama-Foundation/MOMAland/pull/93</a></p></li>
+<li><p>Removing opengl dependencies by &#64;jkterry1 in <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/pull/89">https://github.com/Farama-Foundation/MOMAland/pull/89</a></p></li>
+<li><p>Update maintenance and reference info by &#64;rradules in <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/pull/94">https://github.com/Farama-Foundation/MOMAland/pull/94</a></p></li>
+<li><p>Potential fix for code scanning alert no. 3: Workflow does not contain permissions by &#64;jkterry1 in <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/pull/95">https://github.com/Farama-Foundation/MOMAland/pull/95</a></p></li>
+<li><p>Potential fix for code scanning alert no. 2: Workflow does not contain permissions by &#64;jkterry1 in <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/pull/96">https://github.com/Farama-Foundation/MOMAland/pull/96</a></p></li>
+<li><p>Potential fix for code scanning alert no. 1: Workflow does not contain permissions by &#64;jkterry1 in <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/pull/97">https://github.com/Farama-Foundation/MOMAland/pull/97</a></p></li>
+<li><p>Bump actions/download-artifact from 4 to 8 by &#64;dependabot[bot] in <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/pull/98">https://github.com/Farama-Foundation/MOMAland/pull/98</a></p></li>
+<li><p>Bump actions/checkout from 2 to 7 by &#64;dependabot[bot] in <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/pull/99">https://github.com/Farama-Foundation/MOMAland/pull/99</a></p></li>
+<li><p>Bump actions/upload-artifact from 4 to 7 by &#64;dependabot[bot] in <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/pull/100">https://github.com/Farama-Foundation/MOMAland/pull/100</a></p></li>
+<li><p>Bump actions/setup-python from 2 to 7 by &#64;dependabot[bot] in <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/pull/101">https://github.com/Farama-Foundation/MOMAland/pull/101</a></p></li>
+<li><p>Drop Python 3.10 support by &#64;jyotirmaypaliwal in <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/pull/104">https://github.com/Farama-Foundation/MOMAland/pull/104</a></p></li>
+<li><p>ci: run pre-commit on Python 3.11 by &#64;hiazmani in <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/pull/108">https://github.com/Farama-Foundation/MOMAland/pull/108</a></p></li>
+<li><p>Return terminations before truncations from parallel step by &#64;salma2vec in <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/pull/107">https://github.com/Farama-Foundation/MOMAland/pull/107</a></p></li>
 </ul>
-<h2>New Contributors</h2>
-<ul>
-<li><a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/RewardGuard/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/RewardGuard">@RewardGuard</a> made their first contribution in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="4748707559" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/83" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/83/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/83">#83</a></li>
-<li><a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/bgreg/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/bgreg">@bgreg</a> made their first contribution in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="4748576137" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/81" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/81/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/81">#81</a></li>
-<li><a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/jkterry1/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/jkterry1">@jkterry1</a> made their first contribution in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="4749119512" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/87" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/87/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/87">#87</a></li>
-<li><a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/BolunDai0216/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/BolunDai0216">@BolunDai0216</a> made their first contribution in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="4762856309" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/92" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/92/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/92">#92</a></li>
-<li><a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/Trenza1ore/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/Trenza1ore">@Trenza1ore</a> made their first contribution in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="4921195871" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/93" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/93/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/93">#93</a></li>
-<li><a class="user-mention notranslate" data-hovercard-type="organization" data-hovercard-url="/orgs/dependabot/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/dependabot">@dependabot</a>[bot] made their first contribution in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="5043920763" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/98" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/98/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/98">#98</a></li>
-<li><a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/jyotirmaypaliwal/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/jyotirmaypaliwal">@jyotirmaypaliwal</a> made their first contribution in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="5773304165" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/104" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/104/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/104">#104</a></li>
-<li><a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/salma2vec/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/salma2vec">@salma2vec</a> made their first contribution in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="6011169671" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/107" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/107/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/107">#107</a></li>
+</section>
+<section id="new-contributors">
+<span id="new-contributors"></span><h4>New Contributors<a class="headerlink" href="#new-contributors" title="Link to this heading">¶</a></h4>
+<ul class="simple">
+<li><p>&#64;RewardGuard made their first contribution in <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/pull/83">https://github.com/Farama-Foundation/MOMAland/pull/83</a></p></li>
+<li><p>&#64;bgreg made their first contribution in <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/pull/81">https://github.com/Farama-Foundation/MOMAland/pull/81</a></p></li>
+<li><p>&#64;jkterry1 made their first contribution in <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/pull/87">https://github.com/Farama-Foundation/MOMAland/pull/87</a></p></li>
+<li><p>&#64;BolunDai0216 made their first contribution in <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/pull/92">https://github.com/Farama-Foundation/MOMAland/pull/92</a></p></li>
+<li><p>&#64;Trenza1ore made their first contribution in <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/pull/93">https://github.com/Farama-Foundation/MOMAland/pull/93</a></p></li>
+<li><p>&#64;dependabot[bot] made their first contribution in <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/pull/98">https://github.com/Farama-Foundation/MOMAland/pull/98</a></p></li>
+<li><p>&#64;jyotirmaypaliwal made their first contribution in <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/pull/104">https://github.com/Farama-Foundation/MOMAland/pull/104</a></p></li>
+<li><p>&#64;salma2vec made their first contribution in <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/pull/107">https://github.com/Farama-Foundation/MOMAland/pull/107</a></p></li>
 </ul>
-<p><strong>Full Changelog</strong>: <a class="commit-link" href="https://github.com/Farama-Foundation/MOMAland/compare/v0.2.0...v0.3.0"><tt>v0.2.0...v0.3.0</tt></a></p></section>
-<section id="release-v0-2-0">
-<h2>v0.2.0<a class="headerlink" href="#release-v0-2-0" title="Link to this heading">¶</a></h2>
-<p><em>Released on 2025-10-07 - <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/releases/tag/v0.2.0">GitHub</a> - <a class="reference external" href="https://pypi.org/project/momaland/v0.2.0/">PyPI</a></em></p>
-<h1>Reviews, Updates, and Maintenance</h1>
-<p>This one has been on our TODO for a while.<br>
-Updating the library to newer versions of Python, general maintenance, a few fixes and improvements found when dealing with the reviewers' comments.</p>
+<p><strong>Full Changelog</strong>: <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/compare/v0.2.0...v0.3.0">https://github.com/Farama-Foundation/MOMAland/compare/v0.2.0…v0.3.0</a></p>
+</section>
+</section>
+</section>
+<section id="release-0-2-0">
+<h2>v0.2.0<a class="headerlink" href="#release-0-2-0" title="Link to this heading">¶</a></h2>
+<p><em>Released on 2025-10-07 - <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/releases/tag/v0.2.0">GitHub</a> - <a class="reference external" href="https://pypi.org/project/momaland/0.2.0/">PyPI</a></em></p>
+<section id="reviews-updates-and-maintenance">
+<span id="reviews-updates-and-maintenance"></span><h3>Reviews, Updates, and Maintenance<a class="headerlink" href="#reviews-updates-and-maintenance" title="Link to this heading">¶</a></h3>
+<p>This one has been on our TODO for a while.
+Updating the library to newer versions of Python, general maintenance, a few fixes and improvements found when dealing with the reviewers’ comments.</p>
 <p>Thanks to all contributors!</p>
-<h2>New features</h2>
-<ul>
-<li>ItemGathering now supports stochasticity by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/rradules/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/rradules">@rradules</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="3445463224" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/69" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/69/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/69">#69</a></li>
-<li>Continuous centralization wrapper by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/rradules/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/rradules">@rradules</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="3486346374" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/70" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/70/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/70">#70</a></li>
+<section id="new-features">
+<h4>New features<a class="headerlink" href="#new-features" title="Link to this heading">¶</a></h4>
+<ul class="simple">
+<li><p>ItemGathering now supports stochasticity by &#64;rradules in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/69">https://github.com/Farama-Foundation/momaland/pull/69</a></p></li>
+<li><p>Continuous centralization wrapper by &#64;rradules in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/70">https://github.com/Farama-Foundation/momaland/pull/70</a></p></li>
 </ul>
-<h2>Bug Fixes</h2>
-<ul>
-<li>Missing arg in log_all_multi_policy_metrics by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/AdrienBolling/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/AdrienBolling">@AdrienBolling</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2385944777" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/59" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/59/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/59">#59</a></li>
+</section>
+<section id="bug-fixes">
+<h4>Bug Fixes<a class="headerlink" href="#bug-fixes" title="Link to this heading">¶</a></h4>
+<ul class="simple">
+<li><p>Missing arg in log_all_multi_policy_metrics by &#64;AdrienBolling in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/59">https://github.com/Farama-Foundation/momaland/pull/59</a></p></li>
 </ul>
-<h2>Maintenance</h2>
-<ul>
-<li>Update actions and pre-commit by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/ffelten/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/ffelten">@ffelten</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2593912010" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/62" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/62/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/62">#62</a></li>
-<li>Add Python 3.12 support by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/ffelten/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/ffelten">@ffelten</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2611050412" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/63" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/63/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/63">#63</a></li>
-<li>Bump pre-commit, PettingZoo, Gymnasium, remove Python 3.8 by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/ffelten/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/ffelten">@ffelten</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="3159494272" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/67" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/67/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/67">#67</a></li>
+</section>
+<section id="maintenance">
+<h4>Maintenance<a class="headerlink" href="#maintenance" title="Link to this heading">¶</a></h4>
+<ul class="simple">
+<li><p>Update actions and pre-commit by &#64;ffelten in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/62">https://github.com/Farama-Foundation/momaland/pull/62</a></p></li>
+<li><p>Add Python 3.12 support by &#64;ffelten in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/63">https://github.com/Farama-Foundation/momaland/pull/63</a></p></li>
+<li><p>Bump pre-commit, PettingZoo, Gymnasium, remove Python 3.8 by &#64;ffelten in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/67">https://github.com/Farama-Foundation/momaland/pull/67</a></p></li>
 </ul>
-<h2>Typos</h2>
-<ul>
-<li>Fix links on "All Environments" docs page by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/timondesch/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/timondesch">@timondesch</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2542486202" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/61" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/61/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/61">#61</a></li>
-<li>Fix typo <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2910754411" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/64" data-hovercard-type="issue" data-hovercard-url="/Farama-Foundation/MOMAland/issues/64/hovercard" href="https://github.com/Farama-Foundation/MOMAland/issues/64">#64</a> by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/KevayneCst/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/KevayneCst">@KevayneCst</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2917198019" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/65" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/65/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/65">#65</a></li>
+</section>
+<section id="typos">
+<span id="typos"></span><h4>Typos<a class="headerlink" href="#typos" title="Link to this heading">¶</a></h4>
+<ul class="simple">
+<li><p>Fix links on “All Environments” docs page by &#64;timondesch in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/61">https://github.com/Farama-Foundation/momaland/pull/61</a></p></li>
+<li><p>Fix typo #64 by &#64;KevayneCst in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/65">https://github.com/Farama-Foundation/momaland/pull/65</a></p></li>
 </ul>
-<h2>New Contributors</h2>
-<ul>
-<li><a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/AdrienBolling/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/AdrienBolling">@AdrienBolling</a> made their first contribution in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2385944777" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/59" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/59/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/59">#59</a></li>
-<li><a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/timondesch/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/timondesch">@timondesch</a> made their first contribution in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2542486202" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/61" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/61/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/61">#61</a></li>
-<li><a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/KevayneCst/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/KevayneCst">@KevayneCst</a> made their first contribution in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2917198019" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/65" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/65/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/65">#65</a></li>
+</section>
+<section id="new-contributors">
+<h4>New Contributors<a class="headerlink" href="#new-contributors" title="Link to this heading">¶</a></h4>
+<ul class="simple">
+<li><p>&#64;AdrienBolling made their first contribution in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/59">https://github.com/Farama-Foundation/momaland/pull/59</a></p></li>
+<li><p>&#64;timondesch made their first contribution in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/61">https://github.com/Farama-Foundation/momaland/pull/61</a></p></li>
+<li><p>&#64;KevayneCst made their first contribution in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/65">https://github.com/Farama-Foundation/momaland/pull/65</a></p></li>
 </ul>
-<p><strong>Full Changelog</strong>: <a class="commit-link" href="https://github.com/Farama-Foundation/MOMAland/compare/0.1.1...v0.2.0"><tt>0.1.1...v0.2.0</tt></a></p></section>
+<p><strong>Full Changelog</strong>: <a class="reference external" href="https://github.com/Farama-Foundation/momaland/compare/0.1.1...v0.2.0">https://github.com/Farama-Foundation/momaland/compare/0.1.1…v0.2.0</a></p>
+</section>
+</section>
+</section>
 <section id="release-0-1-1">
 <h2>0.1.1<a class="headerlink" href="#release-0-1-1" title="Link to this heading">¶</a></h2>
 <p><em>Released on 2024-06-19 - <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/releases/tag/0.1.1">GitHub</a> - <a class="reference external" href="https://pypi.org/project/momaland/0.1.1/">PyPI</a></em></p>
-<h1>Paper version!</h1>
+<section id="paper-version">
+<span id="paper-version"></span><h3>Paper version!<a class="headerlink" href="#paper-version" title="Link to this heading">¶</a></h3>
 <p>This version of the code was used in the paper introducing MOMAland.</p>
-<h2>What's Changed</h2>
-<ul>
-<li>Evaluation route choice + renaming references of "congestion" game to route_choice for consistency by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/hiazmani/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/hiazmani">@hiazmani</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2325683043" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/58" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/58/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/58">#58</a></li>
-<li>Extend IG with reward modes, make terms uniform across IG and BPD by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/rradules/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/rradules">@rradules</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2322956538" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/57" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/57/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/57">#57</a></li>
+<section id="what-s-changed">
+<h4>What’s Changed<a class="headerlink" href="#what-s-changed" title="Link to this heading">¶</a></h4>
+<ul class="simple">
+<li><p>Evaluation route choice + renaming references of “congestion” game to route_choice for consistency by &#64;hiazmani in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/58">https://github.com/Farama-Foundation/momaland/pull/58</a></p></li>
+<li><p>Extend IG with reward modes, make terms uniform across IG and BPD by &#64;rradules in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/57">https://github.com/Farama-Foundation/momaland/pull/57</a></p></li>
 </ul>
-<p><strong>Full Changelog</strong>: <a class="commit-link" href="https://github.com/Farama-Foundation/MOMAland/compare/0.1.0...0.1.1"><tt>0.1.0...0.1.1</tt></a></p></section>
+<p><strong>Full Changelog</strong>: <a class="reference external" href="https://github.com/Farama-Foundation/momaland/compare/0.1.0...0.1.1">https://github.com/Farama-Foundation/momaland/compare/0.1.0…0.1.1</a></p>
+</section>
+</section>
+</section>
 <section id="release-0-1-0">
 <h2>0.1.0<a class="headerlink" href="#release-0-1-0" title="Link to this heading">¶</a></h2>
 <p><em>Released on 2024-05-03 - <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/releases/tag/0.1.0">GitHub</a> - <a class="reference external" href="https://pypi.org/project/momaland/0.1.0/">PyPI</a></em></p>
 <p>Intermediary version bringing a lot of new features :)</p>
-<h2>What's Changed</h2>
-<ul>
-<li>Absolute gem by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/hiazmani/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/hiazmani">@hiazmani</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2035953020" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/24" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/24/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/24">#24</a></li>
-<li>MOMAPPO Implementation for CrazyRL by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/umutucak/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/umutucak">@umutucak</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2025655084" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/20" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/20/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/20">#20</a></li>
-<li>Feature/momappo discrete by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/ffelten/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/ffelten">@ffelten</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2057525214" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/26" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/26/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/26">#26</a></li>
-<li>Add Wandb logging to MOMAPPOs by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/ffelten/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/ffelten">@ffelten</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2063680343" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/27" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/27/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/27">#27</a></li>
-<li>Connect 4 Visualization for Dynamic Board Sizes by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/umutucak/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/umutucak">@umutucak</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2055111657" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/25" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/25/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/25">#25</a></li>
-<li>Outer Loop OLS for MOMAPPO by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/umutucak/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/umutucak">@umutucak</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2065636749" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/28" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/28/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/28">#28</a></li>
-<li>MO Connect 4, Breakthrough and Samegame by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/rradules/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/rradules">@rradules</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2030562419" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/21" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/21/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/21">#21</a></li>
-<li>Merge Mo-Games into main by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/hiazmani/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/hiazmani">@hiazmani</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2096335193" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/35" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/35/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/35">#35</a></li>
-<li>MO Ingenious by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/rradules/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/rradules">@rradules</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2065795543" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/29" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/29/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/29">#29</a></li>
-<li>Doc/webpage by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/umutucak/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/umutucak">@umutucak</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2084262511" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/31" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/31/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/31">#31</a></li>
-<li>RecordStatisticsWrapper for AEC by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/umutucak/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/umutucak">@umutucak</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2107291378" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/38" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/38/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/38">#38</a></li>
-<li>Notebook for Demonstration by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/umutucak/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/umutucak">@umutucak</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2107464802" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/39" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/39/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/39">#39</a></li>
-<li>MO-Multiwalker-Stability Environment by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/umutucak/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/umutucak">@umutucak</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2110357482" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/41" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/41/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/41">#41</a></li>
-<li>Add docs versioning and add missing requirements by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/mgoulao/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/mgoulao">@mgoulao</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2109745888" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/40" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/40/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/40">#40</a></li>
-<li>Experimental launch script by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/ffelten/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/ffelten">@ffelten</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2120351082" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/42" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/42/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/42">#42</a></li>
-<li>Add stuffs to docs by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/ffelten/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/ffelten">@ffelten</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2125907086" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/43" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/43/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/43">#43</a></li>
-<li>Add penalty to both rewards by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/ffelten/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/ffelten">@ffelten</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2162901057" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/45" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/45/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/45">#45</a></li>
-<li>Seed better, fix evaluation by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/ffelten/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/ffelten">@ffelten</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2178492639" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/46" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/46/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/46">#46</a></li>
-<li>Feature/add uniform weights generation to MOMAPPO by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/ffelten/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/ffelten">@ffelten</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2181755383" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/48" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/48/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/48">#48</a></li>
-<li>Single Agent wrappers  by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/rradules/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/rradules">@rradules</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2188244719" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/49" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/49/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/49">#49</a></li>
-<li>Independent Q-learning for BPD and Congestion Game by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/hiazmani/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/hiazmani">@hiazmani</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2197949706" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/51" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/51/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/51">#51</a></li>
-<li>Markdown Documentation for Undocumented Environments by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/umutucak/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/umutucak">@umutucak</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2098837410" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/37" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/37/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/37">#37</a></li>
-<li>Ingenious update by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/threepwoody/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/threepwoody">@threepwoody</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2198463387" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/52" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/52/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/52">#52</a></li>
-<li>Evaluation item gathering by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/rradules/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/rradules">@rradules</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2245463620" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/54" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/54/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/54">#54</a></li>
-<li>EzPickle for Environments by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/umutucak/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/umutucak">@umutucak</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2152529101" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/44" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/44/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/44">#44</a></li>
-<li>remove momultiwalker by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/umutucak/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/umutucak">@umutucak</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2231082615" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/53" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/53/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/53">#53</a></li>
+<section id="what-s-changed">
+<h3>What’s Changed<a class="headerlink" href="#what-s-changed" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Absolute gem by &#64;hiazmani in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/24">https://github.com/Farama-Foundation/momaland/pull/24</a></p></li>
+<li><p>MOMAPPO Implementation for CrazyRL by &#64;umutucak in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/20">https://github.com/Farama-Foundation/momaland/pull/20</a></p></li>
+<li><p>Feature/momappo discrete by &#64;ffelten in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/26">https://github.com/Farama-Foundation/momaland/pull/26</a></p></li>
+<li><p>Add Wandb logging to MOMAPPOs by &#64;ffelten in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/27">https://github.com/Farama-Foundation/momaland/pull/27</a></p></li>
+<li><p>Connect 4 Visualization for Dynamic Board Sizes by &#64;umutucak in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/25">https://github.com/Farama-Foundation/momaland/pull/25</a></p></li>
+<li><p>Outer Loop OLS for MOMAPPO by &#64;umutucak in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/28">https://github.com/Farama-Foundation/momaland/pull/28</a></p></li>
+<li><p>MO Connect 4, Breakthrough and Samegame by &#64;rradules in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/21">https://github.com/Farama-Foundation/momaland/pull/21</a></p></li>
+<li><p>Merge Mo-Games into main by &#64;hiazmani in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/35">https://github.com/Farama-Foundation/momaland/pull/35</a></p></li>
+<li><p>MO Ingenious by &#64;rradules in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/29">https://github.com/Farama-Foundation/momaland/pull/29</a></p></li>
+<li><p>Doc/webpage by &#64;umutucak in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/31">https://github.com/Farama-Foundation/momaland/pull/31</a></p></li>
+<li><p>RecordStatisticsWrapper for AEC by &#64;umutucak in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/38">https://github.com/Farama-Foundation/momaland/pull/38</a></p></li>
+<li><p>Notebook for Demonstration by &#64;umutucak in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/39">https://github.com/Farama-Foundation/momaland/pull/39</a></p></li>
+<li><p>MO-Multiwalker-Stability Environment by &#64;umutucak in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/41">https://github.com/Farama-Foundation/momaland/pull/41</a></p></li>
+<li><p>Add docs versioning and add missing requirements by &#64;mgoulao in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/40">https://github.com/Farama-Foundation/momaland/pull/40</a></p></li>
+<li><p>Experimental launch script by &#64;ffelten in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/42">https://github.com/Farama-Foundation/momaland/pull/42</a></p></li>
+<li><p>Add stuffs to docs by &#64;ffelten in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/43">https://github.com/Farama-Foundation/momaland/pull/43</a></p></li>
+<li><p>Add penalty to both rewards by &#64;ffelten in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/45">https://github.com/Farama-Foundation/momaland/pull/45</a></p></li>
+<li><p>Seed better, fix evaluation by &#64;ffelten in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/46">https://github.com/Farama-Foundation/momaland/pull/46</a></p></li>
+<li><p>Feature/add uniform weights generation to MOMAPPO by &#64;ffelten in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/48">https://github.com/Farama-Foundation/momaland/pull/48</a></p></li>
+<li><p>Single Agent wrappers  by &#64;rradules in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/49">https://github.com/Farama-Foundation/momaland/pull/49</a></p></li>
+<li><p>Independent Q-learning for BPD and Congestion Game by &#64;hiazmani in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/51">https://github.com/Farama-Foundation/momaland/pull/51</a></p></li>
+<li><p>Markdown Documentation for Undocumented Environments by &#64;umutucak in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/37">https://github.com/Farama-Foundation/momaland/pull/37</a></p></li>
+<li><p>Ingenious update by &#64;threepwoody in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/52">https://github.com/Farama-Foundation/momaland/pull/52</a></p></li>
+<li><p>Evaluation item gathering by &#64;rradules in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/54">https://github.com/Farama-Foundation/momaland/pull/54</a></p></li>
+<li><p>EzPickle for Environments by &#64;umutucak in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/44">https://github.com/Farama-Foundation/momaland/pull/44</a></p></li>
+<li><p>remove momultiwalker by &#64;umutucak in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/53">https://github.com/Farama-Foundation/momaland/pull/53</a></p></li>
 </ul>
-<h2>New Contributors</h2>
-<ul>
-<li><a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/mgoulao/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/mgoulao">@mgoulao</a> made their first contribution in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2109745888" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/40" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/40/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/40">#40</a></li>
-<li><a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/threepwoody/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/threepwoody">@threepwoody</a> made their first contribution in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="2198463387" data-permission-text="Title is private" data-url="https://github.com/Farama-Foundation/MOMAland/issues/52" data-hovercard-type="pull_request" data-hovercard-url="/Farama-Foundation/MOMAland/pull/52/hovercard" href="https://github.com/Farama-Foundation/MOMAland/pull/52">#52</a></li>
+</section>
+<section id="new-contributors">
+<h3>New Contributors<a class="headerlink" href="#new-contributors" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>&#64;mgoulao made their first contribution in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/40">https://github.com/Farama-Foundation/momaland/pull/40</a></p></li>
+<li><p>&#64;threepwoody made their first contribution in <a class="reference external" href="https://github.com/Farama-Foundation/momaland/pull/52">https://github.com/Farama-Foundation/momaland/pull/52</a></p></li>
 </ul>
-<p><strong>Full Changelog</strong>: <a class="commit-link" href="https://github.com/Farama-Foundation/MOMAland/compare/v0.0.2...0.1.0"><tt>v0.0.2...0.1.0</tt></a></p></section>
-<section id="release-v0-0-2">
-<h2>v0.0.2: Dummy release 2<a class="headerlink" href="#release-v0-0-2" title="Link to this heading">¶</a></h2>
-<p><em>Released on 2023-12-20 - <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/releases/tag/v0.0.2">GitHub</a> - <a class="reference external" href="https://pypi.org/project/momaland/v0.0.2/">PyPI</a></em></p>
-<p>Bump version to check Pypi</p></section>
-<section id="release-v0-0-1">
-<h2>v0.0.1: Dummy release<a class="headerlink" href="#release-v0-0-1" title="Link to this heading">¶</a></h2>
-<p><em>Released on 2023-12-20 - <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/releases/tag/v0.0.1">GitHub</a> - <a class="reference external" href="https://pypi.org/project/momaland/v0.0.1/">PyPI</a></em></p>
-<p>Trying Pypi workflow.</p></section>
+<p><strong>Full Changelog</strong>: <a class="reference external" href="https://github.com/Farama-Foundation/momaland/compare/v0.0.2...0.1.0">https://github.com/Farama-Foundation/momaland/compare/v0.0.2…0.1.0</a></p>
+</section>
+</section>
+<section id="release-0-0-2">
+<h2>0.0.2: Dummy release 2<a class="headerlink" href="#release-0-0-2" title="Link to this heading">¶</a></h2>
+<p><em>Released on 2023-12-20 - <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/releases/tag/v0.0.2">GitHub</a> - <a class="reference external" href="https://pypi.org/project/momaland/0.0.2/">PyPI</a></em></p>
+<p>Bump version to check Pypi</p>
+</section>
+<section id="release-0-0-1">
+<h2>0.0.1: Dummy release<a class="headerlink" href="#release-0-0-1" title="Link to this heading">¶</a></h2>
+<p><em>Released on 2023-12-20 - <a class="reference external" href="https://github.com/Farama-Foundation/MOMAland/releases/tag/v0.0.1">GitHub</a> - <a class="reference external" href="https://pypi.org/project/momaland/0.0.1/">PyPI</a></em></p>
+<p>Trying Pypi workflow.</p>
+</section>
 </section>
 
           </article>
@@ -533,12 +649,44 @@ Updating the library to newer versions of Python, general maintenance, a few fix
             <div class="toc-tree">
               <ul>
 <li><a class="reference internal" href="#">Release Notes</a><ul>
-<li><a class="reference internal" href="#release-v0-3-0">v0.3.0</a></li>
-<li><a class="reference internal" href="#release-v0-2-0">v0.2.0</a></li>
-<li><a class="reference internal" href="#release-0-1-1">0.1.1</a></li>
-<li><a class="reference internal" href="#release-0-1-0">0.1.0</a></li>
-<li><a class="reference internal" href="#release-v0-0-2">v0.0.2: Dummy release 2</a></li>
-<li><a class="reference internal" href="#release-v0-0-1">v0.0.1: Dummy release</a></li>
+<li><a class="reference internal" href="#release-0-3-0">v0.3.0</a><ul>
+<li><a class="reference internal" href="#python-3-113-13-support">Python 3.11–3.13 support</a><ul>
+<li><a class="reference internal" href="#breaking-changes">Breaking changes</a></li>
+<li><a class="reference internal" href="#new-features">New features</a></li>
+<li><a class="reference internal" href="#bug-fixes">Bug fixes</a></li>
+<li><a class="reference internal" href="#maintenance">Maintenance</a></li>
+<li><a class="reference internal" href="#docs">Docs</a></li>
+<li><a class="reference internal" href="#what-s-changed">What’s Changed</a></li>
+<li><a class="reference internal" href="#new-contributors">New Contributors</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#release-0-2-0">v0.2.0</a><ul>
+<li><a class="reference internal" href="#reviews-updates-and-maintenance">Reviews, Updates, and Maintenance</a><ul>
+<li><a class="reference internal" href="#new-features">New features</a></li>
+<li><a class="reference internal" href="#bug-fixes">Bug Fixes</a></li>
+<li><a class="reference internal" href="#maintenance">Maintenance</a></li>
+<li><a class="reference internal" href="#typos">Typos</a></li>
+<li><a class="reference internal" href="#new-contributors">New Contributors</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#release-0-1-1">0.1.1</a><ul>
+<li><a class="reference internal" href="#paper-version">Paper version!</a><ul>
+<li><a class="reference internal" href="#what-s-changed">What’s Changed</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#release-0-1-0">0.1.0</a><ul>
+<li><a class="reference internal" href="#what-s-changed">What’s Changed</a></li>
+<li><a class="reference internal" href="#new-contributors">New Contributors</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#release-0-0-2">0.0.2: Dummy release 2</a></li>
+<li><a class="reference internal" href="#release-0-0-1">0.0.1: Dummy release</a></li>
 </ul>
 </li>
 </ul>
@@ -570,64 +718,9 @@ Updating the library to newer versions of Python, general maintenance, a few fix
       document.getElementById("farama-close-menu").addEventListener("click", toggleMenu);
     </script>
 
-    
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XB1405C23B"></script>
-      <script>
-        const enableGtag = () => {
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'G-XB1405C23B');
-        }
-        (() => {
-            if (!localStorage.getItem("acceptedCookieAlert")) {
-                const boxElem = document.createElement("div");
-                boxElem.classList.add("cookie-alert");
-                const containerElem = document.createElement("div");
-                containerElem.classList.add("cookie-alert__container");
-                const textElem = document.createElement("p");
-                textElem.innerHTML = `This page uses <a href="https://analytics.google.com/">
-                                    Google Analytics</a> to collect statistics.`;
-                                    containerElem.appendChild(textElem);
-
-                const declineBtn = Object.assign(document.createElement("button"),
-                  {
-                    innerText: "Deny",
-                    className: "farama-btn cookie-alert__button",
-                    id: "cookie-alert__decline",
-                  }
-                );
-                declineBtn.addEventListener("click", () => {
-                  localStorage.setItem("acceptedCookieAlert", false);
-                  boxElem.remove();
-                });
-
-                const acceptBtn = Object.assign(document.createElement("button"),
-                  {
-                    innerText: "Allow",
-                    className: "farama-btn cookie-alert__button",
-                    id: "cookie-alert__accept",
-                  }
-                );
-                acceptBtn.addEventListener("click", () => {
-                  localStorage.setItem("acceptedCookieAlert", true);
-                  boxElem.remove();
-                  enableGtag();
-                });
-
-                containerElem.appendChild(declineBtn);
-                containerElem.appendChild(acceptBtn);
-                boxElem.appendChild(containerElem);
-                document.body.appendChild(boxElem);
-            } else if (localStorage.getItem("acceptedCookieAlert") === "true") {
-              enableGtag();
-            }
-        })()
-      </script>
-
     <script src="../_static/documentation_options.js?v=7822bee8"></script>
-    <script src="../_static/doctools.js?v=9a2dae69"></script>
-    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/celshast.js?v=87571037"></script>
     
     <script defer src="https://farama.org/assets/docs/shared.js"></script>

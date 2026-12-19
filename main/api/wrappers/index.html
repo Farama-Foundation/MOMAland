@@ -1,6 +1,80 @@
 <!doctype html>
 <html class="no-js" lang="en" data-content_root="../../">
   <head><meta charset="utf-8"/>
+    
+      <script>
+  (() => {
+    const measurementId = "G-XB1405C23B";
+    const storageKey = "acceptedCookieAlert";
+    let enabled = false;
+
+    const enableAnalytics = () => {
+      if (enabled) return;
+      enabled = true;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+      // Queue configuration before loading Google's async script, so it cannot
+      // observe an unconfigured tag. Nothing is sent before the visitor allows it.
+      window.gtag("js", new Date());
+      window.gtag("config", measurementId);
+      const script = document.createElement("script");
+      script.async = true;
+      script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(measurementId);
+      document.head.appendChild(script);
+    };
+
+    let consent = null;
+    try {
+      consent = localStorage.getItem(storageKey);
+    } catch (_) {
+      // When storage is blocked, require a choice for each page visit.
+    }
+    if (consent === "true") {
+      enableAnalytics();
+      return;
+    }
+    if (consent === "false") return;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const boxElem = document.createElement("div");
+      boxElem.classList.add("cookie-alert");
+      const containerElem = document.createElement("div");
+      containerElem.classList.add("cookie-alert__container");
+      const textElem = document.createElement("p");
+      textElem.innerHTML = 'This page uses <a href="https://analytics.google.com/">Google Analytics</a> to collect statistics.';
+      containerElem.appendChild(textElem);
+
+      const choose = (allowed) => {
+        try {
+          localStorage.setItem(storageKey, String(allowed));
+        } catch (_) {
+          // Still honor the choice on this page if it cannot be persisted.
+        }
+        boxElem.remove();
+        if (allowed) enableAnalytics();
+      };
+      const declineBtn = Object.assign(document.createElement("button"), {
+        innerText: "Deny",
+        className: "farama-btn cookie-alert__button",
+        id: "cookie-alert__decline",
+        type: "button",
+      });
+      declineBtn.addEventListener("click", () => choose(false));
+      const acceptBtn = Object.assign(document.createElement("button"), {
+        innerText: "Allow",
+        className: "farama-btn cookie-alert__button",
+        id: "cookie-alert__accept",
+        type: "button",
+      });
+      acceptBtn.addEventListener("click", () => choose(true));
+      containerElem.appendChild(declineBtn);
+      containerElem.appendChild(acceptBtn);
+      boxElem.appendChild(containerElem);
+      document.body.appendChild(boxElem);
+    }, { once: true });
+  })();
+</script>
+    
     <meta name="viewport" content="width=device-width,initial-scale=1"/>
     <meta name="color-scheme" content="light dark">
     <meta name="description" content="MOMAland is a standardized API and a suite of environments for multi-objective multi-agent reinforcement learning (MOMARL)">
@@ -12,7 +86,7 @@
 <link rel="alternate" type="text/markdown" href="../wrappers.md" /><link rel="index" title="Index" href="../../genindex/" /><link rel="search" title="Search" href="../../search/" /><link rel="next" title="All Environments" href="../../environments/all-envs/" /><link rel="prev" title="Parallel" href="../parallel/" />
         <link rel="canonical" href="https://momaland.farama.org/api/wrappers/" />
 
-    <link rel="shortcut icon" href="../../_static/favicon.svg"/><!-- Generated with Sphinx 7.4.7 and Celshast 0.0.3 -->
+    <link rel="shortcut icon" href="../../_static/favicon.svg"/><!-- Generated with Sphinx 9.1.1 and Celshast 0.0.4 -->
         <title>Wrappers and Utils - MOMAland Documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/celshast.css?v=c1bb3f29" />
@@ -318,7 +392,7 @@
 <h3><code class="docutils literal notranslate"><span class="pre">AEC</span> <span class="pre">to</span> <span class="pre">Parallel</span></code><a class="headerlink" href="#aec-to-parallel" title="Link to this heading">¶</a></h3>
 <dl class="py class">
 <dt class="sig sig-object py" id="momaland.utils.conversions.mo_aec_to_parallel_wrapper">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">momaland.utils.conversions.</span></span><span class="sig-name descname"><span class="pre">mo_aec_to_parallel_wrapper</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">aec_env</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/momaland/utils/conversions/#mo_aec_to_parallel_wrapper"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#momaland.utils.conversions.mo_aec_to_parallel_wrapper" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">momaland.utils.conversions.</span></span><span class="sig-name descname"><span class="pre">mo_aec_to_parallel_wrapper</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">aec_env</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/momaland/utils/conversions/#mo_aec_to_parallel_wrapper"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#momaland.utils.conversions.mo_aec_to_parallel_wrapper" title="Link to this definition">¶</a></dt>
 <dd><p>Converts an AEC environment into a Parallel environment.</p>
 <p>Overrides PZ behavior to handle vectorial rewards. Keeping inheritance avoids code duplication and checks for instance type.</p>
 <p>Converts an MO AEC environment into a MO Parallel environment.</p>
@@ -329,7 +403,7 @@
 <h3><code class="docutils literal notranslate"><span class="pre">Parallel</span> <span class="pre">to</span> <span class="pre">AEC</span></code><a class="headerlink" href="#parallel-to-aec" title="Link to this heading">¶</a></h3>
 <dl class="py class">
 <dt class="sig sig-object py" id="momaland.utils.conversions.mo_parallel_to_aec_wrapper">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">momaland.utils.conversions.</span></span><span class="sig-name descname"><span class="pre">mo_parallel_to_aec_wrapper</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parallel_env</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/momaland/utils/conversions/#mo_parallel_to_aec_wrapper"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#momaland.utils.conversions.mo_parallel_to_aec_wrapper" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">momaland.utils.conversions.</span></span><span class="sig-name descname"><span class="pre">mo_parallel_to_aec_wrapper</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parallel_env</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/momaland/utils/conversions/#mo_parallel_to_aec_wrapper"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#momaland.utils.conversions.mo_parallel_to_aec_wrapper" title="Link to this definition">¶</a></dt>
 <dd><p>Converts a parallel environment into an AEC environment.</p>
 <p>Overrides PZ behavior to handle vectorial rewards. Keeping inheritance avoids code duplication and checks for instance type.</p>
 <p>Converts a MO parallel environment into an MO AEC environment.</p>
@@ -344,7 +418,7 @@
 <h2><code class="docutils literal notranslate"><span class="pre">Parallel</span></code><a class="headerlink" href="#parallel" title="Link to this heading">¶</a></h2>
 <dl class="py class">
 <dt class="sig sig-object py" id="momaland.utils.parallel_wrappers.LinearizeReward">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">momaland.utils.parallel_wrappers.</span></span><span class="sig-name descname"><span class="pre">LinearizeReward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">env</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/momaland/utils/parallel_wrappers/#LinearizeReward"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#momaland.utils.parallel_wrappers.LinearizeReward" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">momaland.utils.parallel_wrappers.</span></span><span class="sig-name descname"><span class="pre">LinearizeReward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">env</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/momaland/utils/parallel_wrappers/#LinearizeReward"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#momaland.utils.parallel_wrappers.LinearizeReward" title="Link to this definition">¶</a></dt>
 <dd><p>Convert MO reward vector into scalar SO reward value.</p>
 <p><cite>weights</cite> represents the weights of each objective in the reward vector space for each agent.</p>
 <p class="rubric">Example</p>
@@ -365,7 +439,7 @@
 
 <dl class="py class">
 <dt class="sig sig-object py" id="momaland.utils.parallel_wrappers.NormalizeReward">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">momaland.utils.parallel_wrappers.</span></span><span class="sig-name descname"><span class="pre">NormalizeReward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">env</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">agent</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">idx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gamma</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.99</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">epsilon</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1e-08</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/momaland/utils/parallel_wrappers/#NormalizeReward"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#momaland.utils.parallel_wrappers.NormalizeReward" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">momaland.utils.parallel_wrappers.</span></span><span class="sig-name descname"><span class="pre">NormalizeReward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">env</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">agent</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">idx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gamma</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.99</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">epsilon</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1e-08</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/momaland/utils/parallel_wrappers/#NormalizeReward"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#momaland.utils.parallel_wrappers.NormalizeReward" title="Link to this definition">¶</a></dt>
 <dd><p>This wrapper will normalize immediate rewards s.t. their exponential moving average has a fixed variance.</p>
 <p>The exponential moving average will have variance <span class="math notranslate nohighlight">\((1 - \gamma)^2\)</span>.</p>
 <div class="admonition note">
@@ -395,7 +469,7 @@ instantiated or the policy was changed recently.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="momaland.utils.parallel_wrappers.RecordEpisodeStatistics">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">momaland.utils.parallel_wrappers.</span></span><span class="sig-name descname"><span class="pre">RecordEpisodeStatistics</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">env</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/momaland/utils/parallel_wrappers/#RecordEpisodeStatistics"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#momaland.utils.parallel_wrappers.RecordEpisodeStatistics" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">momaland.utils.parallel_wrappers.</span></span><span class="sig-name descname"><span class="pre">RecordEpisodeStatistics</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">env</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/momaland/utils/parallel_wrappers/#RecordEpisodeStatistics"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#momaland.utils.parallel_wrappers.RecordEpisodeStatistics" title="Link to this definition">¶</a></dt>
 <dd><p>This wrapper will record episode statistics and print them at the end of each episode.</p>
 <p>This wrapper will record episode statistics and print them at the end of each episode.</p>
 <dl class="field-list simple">
@@ -528,67 +602,12 @@ instantiated or the policy was changed recently.</p>
       document.getElementById("farama-close-menu").addEventListener("click", toggleMenu);
     </script>
 
-    
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XB1405C23B"></script>
-      <script>
-        const enableGtag = () => {
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'G-XB1405C23B');
-        }
-        (() => {
-            if (!localStorage.getItem("acceptedCookieAlert")) {
-                const boxElem = document.createElement("div");
-                boxElem.classList.add("cookie-alert");
-                const containerElem = document.createElement("div");
-                containerElem.classList.add("cookie-alert__container");
-                const textElem = document.createElement("p");
-                textElem.innerHTML = `This page uses <a href="https://analytics.google.com/">
-                                    Google Analytics</a> to collect statistics.`;
-                                    containerElem.appendChild(textElem);
-
-                const declineBtn = Object.assign(document.createElement("button"),
-                  {
-                    innerText: "Deny",
-                    className: "farama-btn cookie-alert__button",
-                    id: "cookie-alert__decline",
-                  }
-                );
-                declineBtn.addEventListener("click", () => {
-                  localStorage.setItem("acceptedCookieAlert", false);
-                  boxElem.remove();
-                });
-
-                const acceptBtn = Object.assign(document.createElement("button"),
-                  {
-                    innerText: "Allow",
-                    className: "farama-btn cookie-alert__button",
-                    id: "cookie-alert__accept",
-                  }
-                );
-                acceptBtn.addEventListener("click", () => {
-                  localStorage.setItem("acceptedCookieAlert", true);
-                  boxElem.remove();
-                  enableGtag();
-                });
-
-                containerElem.appendChild(declineBtn);
-                containerElem.appendChild(acceptBtn);
-                boxElem.appendChild(containerElem);
-                document.body.appendChild(boxElem);
-            } else if (localStorage.getItem("acceptedCookieAlert") === "true") {
-              enableGtag();
-            }
-        })()
-      </script>
-
     <script src="../../_static/documentation_options.js?v=7822bee8"></script>
-    <script src="../../_static/doctools.js?v=9a2dae69"></script>
-    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/celshast.js?v=87571037"></script>
     <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
-    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     
     <script defer src="https://farama.org/assets/docs/shared.js"></script>
 

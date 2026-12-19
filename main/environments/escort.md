@@ -63,4 +63,4 @@ The episode is truncated when an agent reaches 200 steps.
 
 ## Credits
 
-The code was adapted from [Felten’s source](https://github.com/ffelten/CrazyRL). See also the YouTube video [here](https://www.youtube.com/watch?v=4FeTjZnpgJI&amp;t=4s&amp;ab_channel=FlorianFelten).
+The code was adapted from [Felten’s source](https://github.com/ffelten/CrazyRL). See also the YouTube video [here](https://www.youtube.com/watch?v=4FeTjZnpgJI&t=4s&ab_channel=FlorianFelten).

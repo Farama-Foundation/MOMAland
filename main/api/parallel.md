@@ -65,14 +65,14 @@ The length of the possible_agents list.
 * **Type:**
   int
 
-#### MOParallelEnv.observation_spaces *: dict[AgentID, gymnasium.spaces.Space[ObsType]]*
+#### MOParallelEnv.observation_spaces *: dict[AgentID, Space[ObsType]]*
 
 A dict of the observation spaces of every agent, keyed by name. This cannot be changed through play or resetting.
 
 * **Type:**
   Dict[AgentID, gym.spaces.Space]
 
-#### MOParallelEnv.action_spaces *: dict[AgentID, gymnasium.spaces.Space[ActionType]]*
+#### MOParallelEnv.action_spaces *: dict[AgentID, Space[ActionType]]*
 
 A dict of the action spaces of every agent, keyed by name. This cannot be changed through play or resetting.
 

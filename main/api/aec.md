@@ -106,14 +106,14 @@ infos = {0:[first agent info], 1:[second agent info] ... n-1:[nth agent info]}
 * **Type:**
   Dict[AgentID, Dict[str, Any]]
 
-#### MOAECEnv.observation_spaces *: dict[AgentID, gymnasium.spaces.Space[ObsType]]*
+#### MOAECEnv.observation_spaces *: dict[AgentID, Space[ObsType]]*
 
 A dict of the observation spaces of every agent, keyed by name. This cannot be changed through play or resetting.
 
 * **Type:**
   Dict[AgentID, gymnasium.spaces.Space]
 
-#### MOAECEnv.action_spaces *: dict[AgentID, gymnasium.spaces.Space[ActionType]]*
+#### MOAECEnv.action_spaces *: dict[AgentID, Space[ActionType]]*
 
 A dict of the action spaces of every agent, keyed by name. This cannot be changed through play or resetting.
 
