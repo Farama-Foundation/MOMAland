@@ -14,7 +14,13 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ['3.11', '3.12', '3.13']
+        python-version: ['3.11', '3.12', '3.13', '3.14', '3.15']
+        # The optional learning stack pulls in pygame without wheels for 3.14 and 3.15.
+        include:
+          - python-version: '3.14'
+            extra: testing
+          - python-version: '3.15'
+            extra: testing
     steps:
     - uses: actions/checkout@v7
     - name: Set up Python ${{ matrix.python-version }}
@@ -24,10 +30,9 @@ jobs:
     - name: Install dependencies
       run: |
         pip install uv
-        uv pip install --system pytest
         sudo apt-get update
         sudo apt-get install libglu1-mesa-dev libgl1-mesa-dev libosmesa6-dev xvfb patchelf ffmpeg cmake swig
-        uv pip install --system -e .[all]
+        uv pip install --system -e ".[${{ matrix.extra || 'all,testing' }}]"
     - name: Full Python tests
       run: |
         pytest tests/test_envs.py
