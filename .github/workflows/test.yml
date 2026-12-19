@@ -15,12 +15,6 @@ jobs:
     strategy:
       matrix:
         python-version: ['3.11', '3.12', '3.13', '3.14', '3.15']
-        # The optional learning stack pulls in pygame without wheels for 3.14 and 3.15.
-        include:
-          - python-version: '3.14'
-            extra: testing
-          - python-version: '3.15'
-            extra: testing
     steps:
     - uses: actions/checkout@v7
     - name: Set up Python ${{ matrix.python-version }}
@@ -31,8 +25,10 @@ jobs:
       run: |
         pip install uv
         sudo apt-get update
-        sudo apt-get install libglu1-mesa-dev libgl1-mesa-dev libosmesa6-dev xvfb patchelf ffmpeg cmake swig
-        uv pip install --system -e ".[${{ matrix.extra || 'all,testing' }}]"
+        sudo apt-get install libglu1-mesa-dev libgl1-mesa-dev libosmesa6-dev xvfb patchelf ffmpeg cmake swig libgmp-dev
+        # Remove the CI pin once LucasAlegre/morl-baselines#198 is released.
+        uv pip install --system -e ".[all,testing]" \
+          "morl-baselines @ https://github.com/LucasAlegre/morl-baselines/archive/4a6d3aac7cbc870eb3fdf5741a01ffcaa293dfcf.tar.gz"
     - name: Full Python tests
       run: |
         pytest tests/test_envs.py
