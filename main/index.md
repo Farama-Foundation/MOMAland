@@ -1,8 +1,6 @@
 ![Multiple agents collaborating for various trade-offs](_static/walkers_pf.gif)
 
-MOMAland is an open source Python library for developing and comparing multi-objective multi-agent reinforcement learning algorithms by providing a standard API to communicate between learning algorithms and environments, as well as a standard set of environments compliant with that API. Essentially, the environments follow the standard [PettingZoo APIs](https://github.com/Farama-Foundation/PettingZoo), but return vectorized rewards as numpy arrays instead of scalar values.
-
-The documentation website is at https://momaland.farama.org/, and we have a public Discord server (which we also use to coordinate development work) that you can join [here](https://discord.gg/bnJ6kubTg6).
+MOMAland provides multi-agent environments where each agent can pursue several objectives. The environments follow the [PettingZoo APIs](https://pettingzoo.farama.org/) and return a NumPy array of rewards for each agent.
 
 # API
 
