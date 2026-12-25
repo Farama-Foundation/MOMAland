@@ -1,4 +1,4 @@
-[![Python](https://img.shields.io/pypi/pyversions/momaland.svg)](https://badge.fury.io/py/momaland)
+[![Python](https://img.shields.io/pypi/pyversions/momaland.svg)](https://pypi.org/project/momaland/)
 [![PyPI](https://badge.fury.io/py/momaland.svg)](https://badge.fury.io/py/momaland)
 ![tests](https://github.com/Farama-Foundation/momaland/workflows/Python%20tests/badge.svg)
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](https://pre-commit.com/)
