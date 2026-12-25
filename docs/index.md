@@ -39,10 +39,10 @@ tutorials/learning_algorithms
 :hidden:
 :caption: Development
 
-Discord <https://discord.gg/bnJ6kubTg6>
-Github <https://github.com/Farama-Foundation/momaland>
 release_notes
-Contribute to the Docs <https://github.com/Farama-Foundation/momaland/tree/master/docs/>
+GitHub <https://github.com/Farama-Foundation/MOMAland>
+Contribute to the Docs <https://github.com/Farama-Foundation/MOMAland/blob/main/docs/README.md>
+Farama Discord <https://discord.gg/PfR7a79FpQ>
 ```
 
 ```{project-logo} _static/img/momaland-text-transparent.png
