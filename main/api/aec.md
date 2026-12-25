@@ -37,7 +37,7 @@ env = LinearizeReward(env, weights)
 
 For details on multi-objective multi-agent RL definitions, see [Multi-Objective Multi-Agent Decision Making: A Utility-based Analysis and Survey](https://arxiv.org/abs/1909.02964).
 
-You can also check more examples in this colab notebook! [![MOMAland Demo in Collab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Farama-Foundation/momaland/blob/main/momaland_demo.ipynb)
+You can also check more examples in this Colab notebook! [![MOMAland Demo in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Farama-Foundation/momaland/blob/main/momaland_demo.ipynb)
 
 MOMAland environments extend the base `MOAEC` class, as opposed to PettingZoo’s base `AEC` class. `MOAEC` extends `AEC` and has a `reward_space` member.
 
