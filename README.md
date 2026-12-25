@@ -5,18 +5,21 @@
 [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 
 <p align="center">
+  <a href="https://momaland.farama.org/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/_static/img/momaland-text-transparent-white.png">
       <source media="(prefers-color-scheme: light)" srcset="docs/_static/img/momaland-text-transparent.png">
       <img alt="MOMAland" src="https://raw.githubusercontent.com/Farama-Foundation/MOMAland/main/docs/_static/img/momaland-text-transparent.png" width="500px">
     </picture>
+  </a>
 </p>
 
 <!-- start elevator-pitch -->
-MOMAland is an open source Python library for developing and comparing multi-objective multi-agent reinforcement learning algorithms by providing a standard API to communicate between learning algorithms and environments, as well as a standard set of environments compliant with that API. Essentially, the environments follow the standard [PettingZoo APIs](https://github.com/Farama-Foundation/PettingZoo), but return vectorized rewards as numpy arrays instead of scalar values.
+MOMAland provides multi-agent environments where each agent can pursue several objectives. The environments follow the [PettingZoo APIs](https://pettingzoo.farama.org/) and return a NumPy array of rewards for each agent.
 
-The documentation website is at https://momaland.farama.org/, and we have a public Discord server (which we also use to coordinate development work) that you can join [here](https://discord.gg/bnJ6kubTg6).
 <!-- end elevator-pitch -->
+
+[Documentation](https://momaland.farama.org/) · [PyPI](https://pypi.org/project/momaland/) · [Contribute to docs](docs/README.md) · [Issues](https://github.com/Farama-Foundation/MOMAland/issues) · [Farama Discord](https://discord.gg/PfR7a79FpQ)
 
 ## Environments
 MOMAland includes environments taken from the MOMARL literature, as well as multi-objective versions of classical environments, such as SISL or Butterfly.
@@ -103,7 +106,7 @@ Project Managers:  Roxana Radulescu (@rradules)
 
 Maintenance for this project is also contributed by the broader Farama team: [farama.org/team](https://farama.org/team).
 
-## Citing
+## Citation
 <!-- start citation -->
 If you use this repository in your research, please cite:
 ```bibtex
