@@ -3,11 +3,12 @@
 # import random
 
 import numpy as np
-from ingenious import Ingenious
+from pettingzoo import make
+
+import momaland  # noqa: F401 - register environments
 
 
 # from ingenious_base import Hex2ArrayLocation
-# from pettingzoo.classic import hanabi_v5
 
 
 # from pettingzoo.test import parallel_seed_test, seed_test
@@ -165,9 +166,9 @@ def data_equivalence(data_1, data_2) -> bool:
 
 
 if __name__ == "__main__":
-    ig_env = Ingenious(num_agents=4, rack_size=4, num_colors=4, board_size=8)
+    ig_env = make("aec", "momaland/moingenious-v0", num_agents=4, rack_size=4, num_colors=4, board_size=8).unwrapped
 
-    ig_env2 = Ingenious(num_agents=4, rack_size=4, num_colors=4, board_size=8)
+    ig_env2 = make("aec", "momaland/moingenious-v0", num_agents=4, rack_size=4, num_colors=4, board_size=8).unwrapped
 
     env1 = ig_env
     env2 = ig_env2
@@ -194,13 +195,4 @@ if __name__ == "__main__":
     print(action1, action2)
     print(prev_observe1["action_mask"][action1], prev_observe2["action_mask"][action2])
     # check_environment_deterministic(env1, env2, 100)
-
-    env3 = hanabi_v5.env()
-    env3.reset(seed=30)
-    env4 = hanabi_v5.env()
-    env4.reset(seed=30)
-    agent = env3.agent_selection
-    action1 = env3.action_space(agent).sample()
-    action2 = env4.action_space(agent).sample()
-    print(action1, action2)
     """

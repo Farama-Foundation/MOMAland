@@ -1,24 +1,19 @@
-import os
 import pickle
+from functools import partial
 
 import numpy as np
 import pytest
-from pettingzoo import make, parallel_registry
+from pettingzoo import aec_registry, make, parallel_registry
 from pettingzoo.test import parallel_api_test, seed_test
 
-from momaland.envs.samegame import mosame_game_v0
 from momaland.test.api_test import api_test
-
-# from momaland.test.wrapper_test import wrapper_test
-from momaland.utils.all_modules import all_environments
-from momaland.utils.registration import normalize_env_id
+from momaland.utils.registration import env_id_to_name
 
 
-@pytest.mark.parametrize(("name", "env_module"), list(all_environments.items()))
-def test_module(name, env_module):
-    env_id = normalize_env_id(name)
+@pytest.mark.parametrize("env_id", sorted(key for key in aec_registry if key.startswith("momaland/")))
+def test_environment(env_id):
     _env = make("aec", env_id, render_mode=None)
-    assert str(_env) == os.path.basename(name)
+    assert str(_env) == env_id_to_name(env_id)
     api_test(_env)
     if env_id in parallel_registry:
         parallel = make("parallel", env_id)
@@ -26,11 +21,7 @@ def test_module(name, env_module):
             parallel_api_test(parallel)
         finally:
             parallel.close()
-    # wrapper_test(env_module): TODO: There are some problems with the NormalizeReward wrapper.
-    seed_test(env_module.env, 50)
-
-    # TODO render_test(env_module.env)
-    # TODO max_cycles_test(env_module)
+    seed_test(partial(make, "aec", env_id), 50)
 
     recreated_env = pickle.loads(pickle.dumps(_env))
     # TODO recreated_env.seed(42)
@@ -40,7 +31,7 @@ def test_module(name, env_module):
 
 
 def test_samegame_reset_reproducible():
-    env = mosame_game_v0.env(render_mode=None)
+    env = make("aec", "momaland/mosame_game-v0", render_mode=None)
     env.reset()
     first_board, *_ = env.last()
     env.reset()

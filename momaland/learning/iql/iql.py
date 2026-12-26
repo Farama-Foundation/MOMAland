@@ -57,7 +57,12 @@ def train(args, weights, env_args):
     env_id = normalize_env_id(args.env_id)
     if env_id == "momaland/mobeach-v0":
         # Use the tabular version of the MO-Beach domain with IQL
-        env = TabularMOBeachDomainWrapper(**env_args)
+        options = env_args.copy()
+        local_constants = options.pop("local_constants")
+        global_constants = options.pop("global_constants")
+        env = TabularMOBeachDomainWrapper(
+            make("parallel", env_id, **options), local_constants=local_constants, global_constants=global_constants
+        )
     else:
         env = make("parallel", env_id, **env_args)
     obs, infos = env.reset()

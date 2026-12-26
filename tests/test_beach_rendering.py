@@ -8,9 +8,9 @@ from contextlib import closing
 
 import numpy as np
 import pygame
+from pettingzoo import make
 from PIL import Image
 
-from momaland import make
 from momaland.utils.generate_gif_image import generate_gif
 
 
@@ -34,7 +34,8 @@ def test_rgb_renderers_are_independent():
 def test_independent_human_windows():
     # Select the dummy video driver before initializing SDL, in isolation from other tests.
     script = """
-from momaland import make
+import momaland
+from pettingzoo import make
 
 a, b = [make("parallel", "momaland/mobeach-v0", render_mode="human") for _ in range(2)]
 for env in (a, b):

@@ -77,28 +77,13 @@ from momaland.envs.ingenious.ingenious_base import ALL_COLORS, IngeniousBase
 from momaland.utils.env import MOAECEnv
 
 
-def env(**kwargs):
-    """Returns the wrapped Ingenious environment in `AEC` format.
-
-    Args:
-        **kwargs: keyword args to forward to the raw_env function
-
-    Returns:
-        A fully wrapped AEC env
-    """
-    env = raw_env(**kwargs)
-
-    # this wrapper helps error handling for discrete action spaces
+def _make_aec(**kwargs):
+    env = _Ingenious(**kwargs)
     env = wrappers.AssertOutOfBoundsWrapper(env)
     return env
 
 
-def raw_env(**kwargs):
-    """Env factory function for the Ingenious environment."""
-    return Ingenious(**kwargs)
-
-
-class Ingenious(MOAECEnv, EzPickle):
+class _Ingenious(MOAECEnv, EzPickle):
     """Environment for the Ingenious board game."""
 
     metadata = {"render_modes": ["human"], "name": "moingenious_v0", "is_parallelizable": False}

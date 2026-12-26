@@ -1,6 +1,4 @@
-"""Export everything in the repo for import from other libraries."""
-
-from pettingzoo import make as make
+"""Register MOMAland environments for use with pettingzoo.make."""
 
 import momaland.envs
 import momaland.learning

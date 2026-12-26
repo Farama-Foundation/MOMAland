@@ -8,9 +8,9 @@ from itertools import combinations
 
 import numpy as np
 import pytest
+from pettingzoo import make
 from PIL import Image
 
-from momaland import make
 from momaland.envs.route_choice.rendering import _DESTINATION, _ORIGIN, _flow_color
 from momaland.utils.generate_gif_image import generate_gif
 

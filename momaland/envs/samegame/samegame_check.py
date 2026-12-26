@@ -1,12 +1,16 @@
 """MO Samegame check."""
 
 import numpy as np
-from samegame import MOSameGame
+from pettingzoo import make
+
+import momaland  # noqa: F401 - register environments
 
 
 def main():
     """Check the environment."""
-    environment = MOSameGame(
+    environment = make(
+        "aec",
+        "momaland/mosame_game-v0",
         board_width=5,
         board_height=5,
         num_colors=5,
@@ -14,7 +18,7 @@ def main():
         team_rewards=True,
         color_rewards=True,
         render_mode="ansi",
-    )
+    ).unwrapped
     environment.reset(seed=1)
 
     for agent in environment.agent_iter():

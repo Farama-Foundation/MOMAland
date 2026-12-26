@@ -29,34 +29,18 @@ MOVES = [LEFT, STAY, RIGHT]
 NUM_OBJECTIVES = 2
 
 
-def parallel_env(**kwargs):
-    """Parallel env factory function for the beach problem domain."""
-    return raw_env(**kwargs)
-
-
-def env(**kwargs):
-    """Autowrapper for the beach domain.
-
-    Args:
-        **kwargs: keyword args to forward to the raw_env function
-
-    Returns:
-        A fully wrapped env
-    """
-    env = parallel_env(**kwargs)
+def _make_aec(**kwargs):
+    env = _MOBeachDomain(**kwargs)
     env = mo_parallel_to_aec(env)
-
-    # this wrapper helps error handling for discrete action spaces
     env = wrappers.AssertOutOfBoundsWrapper(env)
     return env
 
 
-def raw_env(**kwargs):
-    """Env factory function for the beach problem domain."""
-    return MOBeachDomain(**kwargs)
+def _make_parallel(**kwargs):
+    return _MOBeachDomain(**kwargs)
 
 
-class MOBeachDomain(MOParallelEnv, EzPickle):
+class _MOBeachDomain(MOParallelEnv, EzPickle):
     """A `Parallel` 2-objective environment of the Beach problem domain.
 
     ## Observation Space
