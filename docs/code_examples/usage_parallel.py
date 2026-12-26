@@ -1,7 +1,8 @@
-from pettingzoo.butterfly import pistonball_v6
+# Importing make from MOMAland registers its environments and uses PettingZoo’s factory.
+from momaland import make
 
 
-env = pistonball_v6.parallel_env(render_mode="human")
+env = make("parallel", "momaland/mopistonball-v0", render_mode="human")
 observations, infos = env.reset()
 
 while env.agents:
