@@ -27,6 +27,14 @@ cd docs
 sphinx-autobuild -b dirhtml . _build
 ```
 
+## Environment GIFs
+
+From the repository root, regenerate the MO-Beach example with a seeded rollout.
+
+```bash
+python -m momaland.utils.generate_gif_image mobeach_v0 --output docs/_static/gifs/mobeach.gif
+```
+
 ## Agent and LLM support
 
 The website is also published for LLMs and agents: `docs/_extra/llms.txt` (an index of the documentation, update it when adding or renaming pages) and `docs/_extra/robots.txt` are copied to the site root, `sphinx-sitemap` generates `sitemap.xml`, and the docs workflows build a markdown copy of every page (e.g., `api/aec/` → `api/aec.md`) with:

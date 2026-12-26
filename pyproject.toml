@@ -50,7 +50,7 @@ learning = [
     "tqdm >=4.67.1",
     "pandas >=2.0.3",
     "matplotlib >=3.10.0",
-    "morl_baselines[all] >=1.3.0",
+    # MORL-Baselines needs the pygame-ce fix pinned in requirements-learning.txt.
     "pycddlib==2.1.6",
     "wandb >=0.16.1",
 ]
@@ -105,7 +105,7 @@ pythonPlatform = "All"
 typeshedPath = "typeshed"
 enableTypeIgnoreComments = true
 
-# This is required as the CI pre-commit does not download the module (i.e. numpy, pygame)
+# This is required as the CI pre-commit does not download the module (i.e. numpy, pygame-ce)
 #   Therefore, we have to ignore missing imports
 reportMissingImports = "none"
 # Some modules are missing type stubs, which is an issue when running pyright locally
