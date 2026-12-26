@@ -30,6 +30,52 @@ Converts a MO parallel environment into an MO AEC environment.
 
 ## `AEC`
 
+### *class* momaland.utils.aec_wrappers.LinearizeReward(env, weights: dict)
+
+Convert MO reward vector into scalar SO reward value.
+
+weights represents the weights of each objective in the reward vector space for each agent.
+
+### Example
+
+```pycon
+>>> weights = {"agent_0": np.array([0.1, 0.9]), "agent_1": np.array([0.2, 0.8]}
+... env = LinearizeReward(env, weights)
+```
+
+Reward linearization class initializer.
+
+* **Parameters:**
+  * **env** – base env to add the wrapper on.
+  * **weights** – a dict where keys are agents and values are vectors representing the weights of their rewards.
+
+### *class* momaland.utils.aec_wrappers.NormalizeReward(env, agent, idx, gamma: float = 0.99, epsilon: float = 1e-08)
+
+This wrapper will normalize immediate rewards s.t. their exponential moving average has a fixed variance.
+
+The exponential moving average will have variance $(1 - \gamma)^2$.
+
+#### NOTE
+The scaling depends on past trajectories and rewards will not be scaled correctly if the wrapper was newly
+instantiated or the policy was changed recently.
+
+### Example
+
+```pycon
+>>> for agent in env.possible_agents:
+...     for idx in range(env.reward_space(agent).shape[0]):
+...         env = AECWrappers.NormalizeReward(env, agent, idx)
+```
+
+This wrapper will normalize immediate rewards s.t. their exponential moving average has a fixed variance.
+
+* **Parameters:**
+  * **env** – The environment to apply the wrapper
+  * **agent** – the agent whose reward will be normalized
+  * **idx** – the index of the rewards that will be normalized.
+  * **epsilon** – A stability parameter
+  * **gamma** – The discount factor that is used in the exponential moving average.
+
 ## `Parallel`
 
 ### *class* momaland.utils.parallel_wrappers.LinearizeReward(env, weights: dict)

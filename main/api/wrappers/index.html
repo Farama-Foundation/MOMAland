@@ -413,6 +413,57 @@
 </section>
 <section id="aec">
 <h2><code class="docutils literal notranslate"><span class="pre">AEC</span></code><a class="headerlink" href="#aec" title="Link to this heading">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="momaland.utils.aec_wrappers.LinearizeReward">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">momaland.utils.aec_wrappers.</span></span><span class="sig-name descname"><span class="pre">LinearizeReward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">env</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/momaland/utils/aec_wrappers/#LinearizeReward"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#momaland.utils.aec_wrappers.LinearizeReward" title="Link to this definition">¶</a></dt>
+<dd><p>Convert MO reward vector into scalar SO reward value.</p>
+<p><cite>weights</cite> represents the weights of each objective in the reward vector space for each agent.</p>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">weights</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"agent_0"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">]),</span> <span class="s2">"agent_1"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">]}</span>
+<span class="gp">... </span><span class="n">env</span> <span class="o">=</span> <span class="n">LinearizeReward</span><span class="p">(</span><span class="n">env</span><span class="p">,</span> <span class="n">weights</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Reward linearization class initializer.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>env</strong> – base env to add the wrapper on.</p></li>
+<li><p><strong>weights</strong> – a dict where keys are agents and values are vectors representing the weights of their rewards.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="momaland.utils.aec_wrappers.NormalizeReward">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">momaland.utils.aec_wrappers.</span></span><span class="sig-name descname"><span class="pre">NormalizeReward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">env</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">agent</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">idx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gamma</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.99</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">epsilon</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1e-08</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/momaland/utils/aec_wrappers/#NormalizeReward"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#momaland.utils.aec_wrappers.NormalizeReward" title="Link to this definition">¶</a></dt>
+<dd><p>This wrapper will normalize immediate rewards s.t. their exponential moving average has a fixed variance.</p>
+<p>The exponential moving average will have variance <span class="math notranslate nohighlight">\((1 - \gamma)^2\)</span>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The scaling depends on past trajectories and rewards will not be scaled correctly if the wrapper was newly
+instantiated or the policy was changed recently.</p>
+</div>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">agent</span> <span class="ow">in</span> <span class="n">env</span><span class="o">.</span><span class="n">possible_agents</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="k">for</span> <span class="n">idx</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">env</span><span class="o">.</span><span class="n">reward_space</span><span class="p">(</span><span class="n">agent</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
+<span class="gp">... </span>        <span class="n">env</span> <span class="o">=</span> <span class="n">AECWrappers</span><span class="o">.</span><span class="n">NormalizeReward</span><span class="p">(</span><span class="n">env</span><span class="p">,</span> <span class="n">agent</span><span class="p">,</span> <span class="n">idx</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>This wrapper will normalize immediate rewards s.t. their exponential moving average has a fixed variance.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>env</strong> – The environment to apply the wrapper</p></li>
+<li><p><strong>agent</strong> – the agent whose reward will be normalized</p></li>
+<li><p><strong>idx</strong> – the index of the rewards that will be normalized.</p></li>
+<li><p><strong>epsilon</strong> – A stability parameter</p></li>
+<li><p><strong>gamma</strong> – The discount factor that is used in the exponential moving average.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
 </section>
 <section id="parallel">
 <h2><code class="docutils literal notranslate"><span class="pre">Parallel</span></code><a class="headerlink" href="#parallel" title="Link to this heading">¶</a></h2>
@@ -564,7 +615,11 @@ instantiated or the policy was changed recently.</p>
 </li>
 </ul>
 </li>
-<li><a class="reference internal" href="#aec"><code class="docutils literal notranslate"><span class="pre">AEC</span></code></a></li>
+<li><a class="reference internal" href="#aec"><code class="docutils literal notranslate"><span class="pre">AEC</span></code></a><ul>
+<li><a class="reference internal" href="#momaland.utils.aec_wrappers.LinearizeReward"><code class="docutils literal notranslate"><span class="pre">LinearizeReward</span></code></a></li>
+<li><a class="reference internal" href="#momaland.utils.aec_wrappers.NormalizeReward"><code class="docutils literal notranslate"><span class="pre">NormalizeReward</span></code></a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#parallel"><code class="docutils literal notranslate"><span class="pre">Parallel</span></code></a><ul>
 <li><a class="reference internal" href="#momaland.utils.parallel_wrappers.LinearizeReward"><code class="docutils literal notranslate"><span class="pre">LinearizeReward</span></code></a></li>
 <li><a class="reference internal" href="#momaland.utils.parallel_wrappers.NormalizeReward"><code class="docutils literal notranslate"><span class="pre">NormalizeReward</span></code></a></li>

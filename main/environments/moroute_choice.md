@@ -1,12 +1,12 @@
 # MO-RouteChoice
 
-|                   |                                   |
-|-------------------|-----------------------------------|
-| Agents names      | `agent_i for i in [0, 4199]`      |
-| Action Space      | Discrete(3)                       |
-| Observation Space | Discrete(1)                       |
-| Reward Space      | Box(-3.0, 0.0, (2,), float32)     |
-| Import            | `momaland.envs.moroute_choice_v0` |
+|                   |                                             |
+|-------------------|---------------------------------------------|
+| Agents names      | `agent_i for i in [0, 4199]`                |
+| Action Space      | Discrete(3)                                 |
+| Observation Space | Discrete(1)                                 |
+| Reward Space      | Box(-3.0, 0.0, (2,), float32)               |
+| Create            | `make("aec", "momaland/moroute_choice-v0")` |
 
 A `Parallel` environment where drivers learn to travel from a source to a destination while avoiding congestion.
 

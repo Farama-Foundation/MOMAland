@@ -395,11 +395,24 @@
 <ul class="simple">
 <li><p>(!) Use the conversions that are defined inside our repository, e.g. <code class="docutils literal notranslate"><span class="pre">mo_parallel_to_aec</span></code> instead of <code class="docutils literal notranslate"><span class="pre">parallel_to_aec</span></code> from PZ.</p></li>
 </ul>
-<ol class="arabic simple" start="4">
+<ol class="arabic" start="4">
 <li><p>Add a versioned constructor of your env in the directory which exports the factory functions (see <code class="docutils literal notranslate"><span class="pre">mobeach_v0.py</span></code> for an example).</p></li>
-<li><p>Add your environment to the tests in <code class="docutils literal notranslate"><span class="pre">utils/all_modules.py</span></code></p></li>
-<li><p>Run <code class="docutils literal notranslate"><span class="pre">pytest</span></code> to check that everything works</p></li>
+<li><p>Add the versioned module path relative to <code class="docutils literal notranslate"><span class="pre">momaland.envs</span></code> to <code class="docutils literal notranslate"><span class="pre">_ENVIRONMENTS</span></code> in <code class="docutils literal notranslate"><span class="pre">momaland/envs/__init__.py</span></code>. Use <code class="docutils literal notranslate"><span class="pre">True</span></code> if the module exports <code class="docutils literal notranslate"><span class="pre">parallel_env</span></code> and <code class="docutils literal notranslate"><span class="pre">False</span></code> for an AEC-only environment.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="p">(</span><span class="s2">"my_env.my_env_v0"</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span>
+</pre></div>
+</div>
+<p>This registers <code class="docutils literal notranslate"><span class="pre">momaland/my_env-v0</span></code> for both APIs. PettingZoo loads the versioned module when the user calls <code class="docutils literal notranslate"><span class="pre">make</span></code>.</p>
+</li>
+<li><p>Add the versioned module to <code class="docutils literal notranslate"><span class="pre">momaland/utils/all_modules.py</span></code> for backward compatibility. The registration tests check that both APIs use the same factories as the versioned modules.</p></li>
+<li><p>Run <code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">tests</span></code> to check construction, API behavior, and vector rewards.</p></li>
 </ol>
+<p>Users can then create the environment with <code class="docutils literal notranslate"><span class="pre">make</span></code>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pettingzoo</span><span class="w"> </span><span class="kn">import</span> <span class="n">make</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">momaland</span>
+
+<span class="n">env</span> <span class="o">=</span> <span class="n">make</span><span class="p">(</span><span class="s2">"aec"</span><span class="p">,</span> <span class="s2">"momaland/my_env-v0"</span><span class="p">)</span>
+</pre></div>
+</div>
 </section>
 </section>
 

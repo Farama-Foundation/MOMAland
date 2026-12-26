@@ -406,12 +406,14 @@ An API standard for multi-objective multi-agent reinforcement learning (MOMARL)
 <p>MOMAland provides multi-agent environments where each agent can pursue several objectives. The environments follow the <a class="reference external" href="https://pettingzoo.farama.org/">PettingZoo APIs</a> and return a NumPy array of rewards for each agent.</p>
 <section id="api">
 <h1>API<a class="headerlink" href="#api" title="Link to this heading">¶</a></h1>
-<p>Similar to <a class="reference external" href="https://pettingzoo.farama.org">PettingZoo</a>, the MOMAland API models environments as simple Python <code class="docutils literal notranslate"><span class="pre">env</span></code> classes. Creating environment instances and interacting with them is very simple - here’s an example using the “momultiwalker_stability_v0” environment:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">momaland.envs.momultiwalker_stability</span><span class="w"> </span><span class="kn">import</span> <span class="n">momultiwalker_stability_v0</span> <span class="k">as</span> <span class="n">_env</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<p>Import <code class="docutils literal notranslate"><span class="pre">momaland</span></code> to register its environments, then use PettingZoo’s <code class="docutils literal notranslate"><span class="pre">make</span></code> function. The first argument selects <code class="docutils literal notranslate"><span class="pre">&quot;aec&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;parallel&quot;</span></code> and the second is a namespaced environment ID. You can also use <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">momaland</span> <span class="pre">import</span> <span class="pre">make</span></code> to register the environments and import the same function in one step.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pettingzoo</span><span class="w"> </span><span class="kn">import</span> <span class="n">make</span>
 
-<span class="c1"># .env() function will return an AEC environment, as per PZ standard</span>
-<span class="n">env</span> <span class="o">=</span> <span class="n">_env</span><span class="o">.</span><span class="n">env</span><span class="p">(</span><span class="n">render_mode</span><span class="o">=</span><span class="s2">"human"</span><span class="p">)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">momaland</span>
+
+<span class="c1"># Select the AEC API explicitly.</span>
+<span class="n">env</span> <span class="o">=</span> <span class="n">make</span><span class="p">(</span><span class="s2">"aec"</span><span class="p">,</span> <span class="s2">"momaland/momultiwalker_stability-v0"</span><span class="p">,</span> <span class="n">render_mode</span><span class="o">=</span><span class="s2">"human"</span><span class="p">)</span>
 
 <span class="n">env</span><span class="o">.</span><span class="n">reset</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">agent</span> <span class="ow">in</span> <span class="n">env</span><span class="o">.</span><span class="n">agent_iter</span><span class="p">():</span>
@@ -426,15 +428,17 @@ An API standard for multi-objective multi-agent reinforcement learning (MOMARL)
     <span class="n">env</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">action</span><span class="p">)</span>
 <span class="n">env</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
 
-<span class="c1"># optionally, you can scalarize the reward with weights</span>
-<span class="c1"># Making the vector reward a scalar reward to shift to single-objective multi-agent (aka PettingZoo)</span>
-<span class="c1"># We can assign different weights to the objectives of each agent.</span>
+<span class="c1"># Optionally, convert the reward vector to a scalar using different weights for each agent.</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">momaland.utils.aec_wrappers</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearizeReward</span>
+
 <span class="n">weights</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"walker_0"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.7</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">]),</span>
     <span class="s2">"walker_1"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]),</span>
     <span class="s2">"walker_2"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">]),</span>
 <span class="p">}</span>
+<span class="n">env</span> <span class="o">=</span> <span class="n">make</span><span class="p">(</span><span class="s2">"aec"</span><span class="p">,</span> <span class="s2">"momaland/momultiwalker_stability-v0"</span><span class="p">)</span>
 <span class="n">env</span> <span class="o">=</span> <span class="n">LinearizeReward</span><span class="p">(</span><span class="n">env</span><span class="p">,</span> <span class="n">weights</span><span class="p">)</span>
+<span class="n">env</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
 </pre></div>
 </div>
 <p>For details on multi-objective multi-agent RL definitions, see <a class="reference external" href="https://arxiv.org/abs/1909.02964">Multi-Objective Multi-Agent Decision Making: A Utility-based Analysis and Survey</a>.</p>

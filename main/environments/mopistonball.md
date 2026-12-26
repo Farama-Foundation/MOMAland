@@ -8,7 +8,7 @@
 | Action Space      | Box(-1.0, 1.0, (1,), float32)                    |
 | Observation Space | Box(0, 255, (457, 120, 3), uint8)                |
 | Reward Space      | Box([-100.    -0.1], [100.   0.], (2,), float32) |
-| Import            | `momaland.envs.mopistonball_v0`                  |
+| Create            | `make("aec", "momaland/mopistonball-v0")`        |
 
 An `AEC` environment where pistons need to cooperate to move a ball towards the edge of the window.
 

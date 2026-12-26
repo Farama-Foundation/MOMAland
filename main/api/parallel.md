@@ -5,13 +5,12 @@
 Parallel environments can be interacted with as follows:
 
 ```python
-from momaland.envs.momultiwalker_stability import momultiwalker_stability_v0 as _env
+from pettingzoo import make
 
-# .parallel_env() function will return a Parallel environment, as per PZ standard
-parallel_env = _env.parallel_env(render_mode="human")
+import momaland
 
-# optionally, you can scalarize the reward with weights
-parallel_env = momaland.LinearReward(parallel_env, weight=np.array([0.7, 0.3]))
+# Select the parallel API explicitly.
+parallel_env = make("parallel", "momaland/momultiwalker_stability-v0", render_mode="human")
 
 observations, infos = parallel_env.reset(seed=42)
 while parallel_env.agents:
@@ -24,6 +23,17 @@ parallel_env.close()
 ```
 
 In `Parallel`, the returned values of `observations`, `vec_rewards`, etc. are `dict` type, where the keys are agent names, and the values are the respective data. So for `vec_rewards`, the values are `numpy` arrays.
+
+To convert each reward vector to a scalar, apply `LinearizeReward` before calling `reset`.
+
+```python
+import numpy as np
+from momaland.utils.parallel_wrappers import LinearizeReward
+
+parallel_env = make("parallel", "momaland/momultiwalker_stability-v0")
+weights = {agent: np.array([0.7, 0.3]) for agent in parallel_env.possible_agents}
+parallel_env = LinearizeReward(parallel_env, weights)
+```
 
 MOMAland environments extend the base `MOParallel` class, as opposed to PettingZoo’s base `Parallel` class. `MOParallel` extends `Parallel` and has a `reward_space` member.
 

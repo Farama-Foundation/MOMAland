@@ -4,14 +4,16 @@ MOMAland provides multi-agent environments where each agent can pursue several o
 
 # API
 
-Similar to [PettingZoo](https://pettingzoo.farama.org), the MOMAland API models environments as simple Python `env` classes. Creating environment instances and interacting with them is very simple - here’s an example using the “momultiwalker_stability_v0” environment:
+Import `momaland` to register its environments, then use PettingZoo’s `make` function. The first argument selects `"aec"` or `"parallel"` and the second is a namespaced environment ID. You can also use `from momaland import make` to register the environments and import the same function in one step.
 
 ```python
-from momaland.envs.momultiwalker_stability import momultiwalker_stability_v0 as _env
 import numpy as np
+from pettingzoo import make
 
-# .env() function will return an AEC environment, as per PZ standard
-env = _env.env(render_mode="human")
+import momaland
+
+# Select the AEC API explicitly.
+env = make("aec", "momaland/momultiwalker_stability-v0", render_mode="human")
 
 env.reset(seed=42)
 for agent in env.agent_iter():
@@ -26,15 +28,17 @@ for agent in env.agent_iter():
     env.step(action)
 env.close()
 
-# optionally, you can scalarize the reward with weights
-# Making the vector reward a scalar reward to shift to single-objective multi-agent (aka PettingZoo)
-# We can assign different weights to the objectives of each agent.
+# Optionally, convert the reward vector to a scalar using different weights for each agent.
+from momaland.utils.aec_wrappers import LinearizeReward
+
 weights = {
     "walker_0": np.array([0.7, 0.3]),
     "walker_1": np.array([0.5, 0.5]),
     "walker_2": np.array([0.2, 0.8]),
 }
+env = make("aec", "momaland/momultiwalker_stability-v0")
 env = LinearizeReward(env, weights)
+env.close()
 ```
 
 For details on multi-objective multi-agent RL definitions, see [Multi-Objective Multi-Agent Decision Making: A Utility-based Analysis and Survey](https://arxiv.org/abs/1909.02964).

@@ -1,12 +1,12 @@
 # MO-Beach
 
-|                   |                                    |
-|-------------------|------------------------------------|
-| Agents names      | `agent_i for i in [0, 99]`         |
-| Action Space      | Discrete(3)                        |
-| Observation Space | Box(0.0, 100.0, (5,), float32)     |
-| Reward Space      | Box(0.0, 12.881808, (2,), float32) |
-| Import            | `momaland.envs.mobeach_v0`         |
+|                   |                                      |
+|-------------------|--------------------------------------|
+| Agents names      | `agent_i for i in [0, 99]`           |
+| Action Space      | Discrete(3)                          |
+| Observation Space | Box(0.0, 100.0, (5,), float32)       |
+| Reward Space      | Box(0.0, 12.881808, (2,), float32)   |
+| Create            | `make("aec", "momaland/mobeach-v0")` |
 
 A `Parallel` 2-objective environment of the Beach problem domain.
 

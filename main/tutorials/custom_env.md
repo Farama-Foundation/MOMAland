@@ -11,5 +11,20 @@
 - (!) Use the conversions that are defined inside our repository, e.g. `mo_parallel_to_aec` instead of `parallel_to_aec` from PZ.
 
 1. Add a versioned constructor of your env in the directory which exports the factory functions (see `mobeach_v0.py` for an example).
-2. Add your environment to the tests in `utils/all_modules.py`
-3. Run `pytest` to check that everything works
+2. Add the versioned module path relative to `momaland.envs` to `_ENVIRONMENTS` in `momaland/envs/__init__.py`. Use `True` if the module exports `parallel_env` and `False` for an AEC-only environment.
+   ```python
+   ("my_env.my_env_v0", True),
+   ```
+
+   This registers `momaland/my_env-v0` for both APIs. PettingZoo loads the versioned module when the user calls `make`.
+3. Add the versioned module to `momaland/utils/all_modules.py` for backward compatibility. The registration tests check that both APIs use the same factories as the versioned modules.
+4. Run `pytest tests` to check construction, API behavior, and vector rewards.
+
+Users can then create the environment with `make`.
+
+```python
+from pettingzoo import make
+import momaland
+
+env = make("aec", "momaland/my_env-v0")
+```
