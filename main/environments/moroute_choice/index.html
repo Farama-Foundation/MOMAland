@@ -374,6 +374,10 @@
             
             <section class="tex2jax_ignore mathjax_ignore" id="mo-routechoice">
 <h1>MO-RouteChoice<a class="headerlink" href="#mo-routechoice" title="Link to this heading">¶</a></h1>
+<figure class="align-default" id="moroute-choice">
+<a class="reference internal image-reference" href="../../_images/moroute_choice.gif"><img alt="../../_images/moroute_choice.gif" src="../../_images/moroute_choice.gif" style="width: 200px;" />
+</a>
+</figure>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
@@ -400,43 +404,46 @@
 </tbody>
 </table>
 </div>
-<p>A <code class="docutils literal notranslate"><span class="pre">Parallel</span></code> environment where drivers learn to travel from a source to a destination while avoiding congestion.</p>
-<p>Multi-objective version of Braess’ Paradox where drivers have two objectives: travel time and monetary cost.
-The environment is a road network and the agents are the drivers that needs to travel from an origin to a destination point.</p>
+<p>A <code class="docutils literal notranslate"><span class="pre">Parallel</span></code> environment where drivers choose routes to minimize travel time and monetary cost.</p>
+<p>The default network illustrates Braess’ paradox. As more drivers take the cross-link,
+congestion can increase the mean travel time even though each driver has more routes to choose from.</p>
 <section id="observation-space">
 <h2>Observation Space<a class="headerlink" href="#observation-space" title="Link to this heading">¶</a></h2>
-<p>This environment is stateless, so the observation space is a constant 0. (Discrete with shape (1,)).</p>
+<p>The observation is always zero, represented by <code class="docutils literal notranslate"><span class="pre">Discrete(1)</span></code>.</p>
 </section>
 <section id="action-space">
 <h2>Action Space<a class="headerlink" href="#action-space" title="Link to this heading">¶</a></h2>
-<p>The action space is a discrete space representing the possible routes that the agent can take.
-The number of routes is different for each agent, as it depends on the number of possible routes for the OD pair of the agent.
-Selecting an action corresponds to choosing a route.</p>
+<p>Each action selects a route between the driver’s origin and destination.
+The number of available routes depends on that pair.</p>
 </section>
 <section id="reward-space">
 <h2>Reward Space<a class="headerlink" href="#reward-space" title="Link to this heading">¶</a></h2>
-<p>The reward space is a 2D vector containing rewards for:</p>
-<ul class="simple">
-<li><p>Minimizing travel time (latency).</p></li>
-<li><p>Minimizing monetary cost.</p></li>
-</ul>
+<p>Each driver receives a vector containing negative normalized travel time and negative normalized toll cost.</p>
 </section>
 <section id="starting-state">
 <h2>Starting State<a class="headerlink" href="#starting-state" title="Link to this heading">¶</a></h2>
-<p>The environment is stateless, so there is no starting state.</p>
+<p>Drivers are assigned to origin and destination pairs with at least one route.
+Reset clears all link flows and the mean travel time.</p>
 </section>
 <section id="episode-termination">
 <h2>Episode Termination<a class="headerlink" href="#episode-termination" title="Link to this heading">¶</a></h2>
-<p>The environment is stateless, so there are no episodes. Each “episode” is therefore terminated after each timestep.</p>
+<p>Each episode ends after all drivers select a route and receive their rewards.</p>
 </section>
 <section id="episode-truncation">
 <h2>Episode Truncation<a class="headerlink" href="#episode-truncation" title="Link to this heading">¶</a></h2>
-<p>Episodes are not truncated as there are terminated after each timestep.</p>
+<p>Episodes are never truncated.</p>
+</section>
+<section id="rendering">
+<h2>Rendering<a class="headerlink" href="#rendering" title="Link to this heading">¶</a></h2>
+<p>In <code class="docutils literal notranslate"><span class="pre">&quot;human&quot;</span></code> mode the window shows a directed road network. Use <code class="docutils literal notranslate"><span class="pre">&quot;rgb_array&quot;</span></code> for a NumPy frame.
+Green and red rings identify origins and destinations. Split rings mark nodes that serve both roles.
+Unused roads are gray. Colored arrows grow wider from low to peak flow relative to the busiest
+road in the frame. Small graphs show driver counts where space permits. Dense graphs omit labels.</p>
 </section>
 <section id="arguments">
 <h2>Arguments<a class="headerlink" href="#arguments" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">render_mode</span> <span class="pre">(str,</span> <span class="pre">optional)</span></code>: The mode to display the rendering of the environment. Can be human or None.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">render_mode</span> <span class="pre">(str,</span> <span class="pre">optional)</span></code>: The mode to display the rendering of the environment. Can be <code class="docutils literal notranslate"><span class="pre">&quot;human&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;rgb_array&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">problem_name</span> <span class="pre">(str,</span> <span class="pre">optional)</span></code>: The name of the road network that will be used.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">num_agents</span> <span class="pre">(int,</span> <span class="pre">optional)</span></code>: The number of drivers in the network.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">toll_mode</span> <span class="pre">(str,</span> <span class="pre">optional)</span></code>: The tolling mode that is used, tolls are either placed randomly “random” or using marginal cost tolling “mct”.</p></li>
@@ -527,6 +534,7 @@ Selecting an action corresponds to choosing a route.</p>
 <li><a class="reference internal" href="#starting-state">Starting State</a></li>
 <li><a class="reference internal" href="#episode-termination">Episode Termination</a></li>
 <li><a class="reference internal" href="#episode-truncation">Episode Truncation</a></li>
+<li><a class="reference internal" href="#rendering">Rendering</a></li>
 <li><a class="reference internal" href="#arguments">Arguments</a></li>
 <li><a class="reference internal" href="#credits">Credits</a></li>
 </ul>

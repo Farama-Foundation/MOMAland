@@ -1,5 +1,7 @@
 # MO-RouteChoice
 
+![image](_static/gifs/moroute_choice.gif)
+
 |                   |                                             |
 |-------------------|---------------------------------------------|
 | Agents names      | `agent_i for i in [0, 4199]`                |
@@ -8,43 +10,47 @@
 | Reward Space      | Box(-3.0, 0.0, (2,), float32)               |
 | Create            | `make("aec", "momaland/moroute_choice-v0")` |
 
-A `Parallel` environment where drivers learn to travel from a source to a destination while avoiding congestion.
+A `Parallel` environment where drivers choose routes to minimize travel time and monetary cost.
 
-Multi-objective version of Braess’ Paradox where drivers have two objectives: travel time and monetary cost.
-The environment is a road network and the agents are the drivers that needs to travel from an origin to a destination point.
+The default network illustrates Braess’ paradox. As more drivers take the cross-link,
+congestion can increase the mean travel time even though each driver has more routes to choose from.
 
 ## Observation Space
 
-This environment is stateless, so the observation space is a constant 0. (Discrete with shape (1,)).
+The observation is always zero, represented by `Discrete(1)`.
 
 ## Action Space
 
-The action space is a discrete space representing the possible routes that the agent can take.
-The number of routes is different for each agent, as it depends on the number of possible routes for the OD pair of the agent.
-Selecting an action corresponds to choosing a route.
+Each action selects a route between the driver’s origin and destination.
+The number of available routes depends on that pair.
 
 ## Reward Space
 
-The reward space is a 2D vector containing rewards for:
-
-- Minimizing travel time (latency).
-- Minimizing monetary cost.
+Each driver receives a vector containing negative normalized travel time and negative normalized toll cost.
 
 ## Starting State
 
-The environment is stateless, so there is no starting state.
+Drivers are assigned to origin and destination pairs with at least one route.
+Reset clears all link flows and the mean travel time.
 
 ## Episode Termination
 
-The environment is stateless, so there are no episodes. Each “episode” is therefore terminated after each timestep.
+Each episode ends after all drivers select a route and receive their rewards.
 
 ## Episode Truncation
 
-Episodes are not truncated as there are terminated after each timestep.
+Episodes are never truncated.
+
+## Rendering
+
+In `"human"` mode the window shows a directed road network. Use `"rgb_array"` for a NumPy frame.
+Green and red rings identify origins and destinations. Split rings mark nodes that serve both roles.
+Unused roads are gray. Colored arrows grow wider from low to peak flow relative to the busiest
+road in the frame. Small graphs show driver counts where space permits. Dense graphs omit labels.
 
 ## Arguments
 
-- `render_mode (str, optional)`: The mode to display the rendering of the environment. Can be human or None.
+- `render_mode (str, optional)`: The mode to display the rendering of the environment. Can be `"human"`, `"rgb_array"` or `None`.
 - `problem_name (str, optional)`: The name of the road network that will be used.
 - `num_agents (int, optional)`: The number of drivers in the network.
 - `toll_mode (str, optional)`: The tolling mode that is used, tolls are either placed randomly “random” or using marginal cost tolling “mct”.
