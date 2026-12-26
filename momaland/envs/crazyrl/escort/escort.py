@@ -10,47 +10,18 @@ from momaland.envs.crazyrl.crazyRL_base import FPS, CrazyRLBaseParallelEnv
 from momaland.utils.conversions import mo_parallel_to_aec
 
 
-def env(*args, **kwargs):
-    """Returns the wrapped environment in `AEC` format.
-
-    Args:
-        **kwargs: keyword args to forward to the raw_env function.
-
-    Returns:
-        A wrapped AEC env.
-    """
-    env = raw_env(*args, **kwargs)
+def _make_aec(**kwargs):
+    env = _Escort(**kwargs)
     env = mo_parallel_to_aec(env)
     env = AssertOutOfBoundsWrapper(env)
     return env
 
 
-def parallel_env(*args, **kwargs):
-    """Returns the wrapped env in `parallel` format.
-
-    Args:
-        **kwargs: keyword args to forward to the raw_env function.
-
-    Returns:
-        A parallel env.
-    """
-    env = raw_env(*args, **kwargs)
-    return env
+def _make_parallel(**kwargs):
+    return _Escort(**kwargs)
 
 
-def raw_env(*args, **kwargs):
-    """Returns the environment in `Parallel` format.
-
-    Args:
-        **kwargs: keyword args to forward to create the `CrazyRLEscort` environment.
-
-    Returns:
-        A raw env.
-    """
-    return Escort(*args, **kwargs)
-
-
-class Escort(CrazyRLBaseParallelEnv, EzPickle):
+class _Escort(CrazyRLBaseParallelEnv, EzPickle):
     """A `Parallel` environment where drones learn how to escort a moving target.
 
     ## Observation Space
@@ -154,7 +125,9 @@ class Escort(CrazyRLBaseParallelEnv, EzPickle):
 
 
 if __name__ == "__main__":
-    prll_env = Escort(render_mode="human")
+    from pettingzoo import make
+
+    prll_env = make("parallel", "momaland/escort-v0", render_mode="human")
 
     observations, infos = prll_env.reset()
 

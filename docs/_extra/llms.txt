@@ -5,7 +5,7 @@
 Key points for using MOMAland:
 
 - Install with `pip install momaland`; `pip install "momaland[all]"` installs the dependencies of all environments and `"momaland[learning]"` those of the supplied learning algorithms.
-- Environment modules live in `momaland.envs.<family>`, e.g., `from momaland.envs.multiwalker_stability import momultiwalker_stability_v0` or `from momaland.envs.crazyrl.catch import catch_v0`. Create an AEC environment with `.env()` or a Parallel environment with `.parallel_env()`.
+- Import `momaland` and `pettingzoo` to register and create environments with PettingZoo 1.27 or newer. Use `pettingzoo.make("aec", "momaland/momultiwalker_stability-v0")` or `pettingzoo.make("parallel", "momaland/catch-v0")`.
 - The interaction loops are the same as in PettingZoo, but rewards are NumPy arrays: `env.last()` returns `(observation, vec_reward, termination, truncation, info)` and the Parallel `step` returns a dictionary of vector rewards. Each agent's reward space is `env.reward_space(agent)`.
 - To use single-objective (PettingZoo) algorithms, scalarize the rewards with `momaland.utils.parallel_wrappers.LinearizeReward` (or its AEC equivalent in `momaland.utils.aec_wrappers`).
 

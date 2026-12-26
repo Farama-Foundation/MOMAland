@@ -1,12 +1,16 @@
 """MO Connect4 check."""
 
 import numpy as np
-from connect4 import MOConnect4
+from pettingzoo import make
+
+import momaland  # noqa: F401 - register environments
 
 
 def main():
     """Checks the environment."""
-    environment = MOConnect4(board_width=8, board_height=10, column_objectives=False, render_mode="human")
+    environment = make(
+        "aec", "momaland/moconnect4-v0", board_width=8, board_height=10, column_objectives=False, render_mode="human"
+    ).unwrapped
     environment.reset(seed=42)
 
     for agent in environment.agent_iter():

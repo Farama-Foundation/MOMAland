@@ -25,38 +25,13 @@ from pettingzoo.utils import AgentSelector, wrappers
 from momaland.utils.env import MOAECEnv
 
 
-def env(**kwargs):
-    """Returns the wrapped MOBreakthrough environment in `AEC` format.
-
-    Args:
-        **kwargs: keyword args to forward to the raw_env function
-
-    Returns:
-        A fully wrapped AEC env
-    """
-    env = raw_env(**kwargs)
-    # This wrapper terminates the game with the current player losing in case of illegal values.
-    # env = wrappers.TerminateIllegalWrapper(env, illegal_reward=-1)
-    # Asserts if the action given to step is outside the action space.
+def _make_aec(**kwargs):
+    env = _MOBreakthrough(**kwargs)
     env = wrappers.AssertOutOfBoundsWrapper(env)
-    # Checks if function calls or attribute access are in a disallowed order.
-    # env = wrappers.OrderEnforcingWrapper(env)
     return env
 
 
-def raw_env(**kwargs):
-    """Returns the MOBreakthrough environment in `AEC` format.
-
-    Args:
-        **kwargs: keyword args to forward to create the `MOBreakthrough` environment.
-
-    Returns:
-        A raw env.
-    """
-    return MOBreakthrough(**kwargs)
-
-
-class MOBreakthrough(MOAECEnv, EzPickle):
+class _MOBreakthrough(MOAECEnv, EzPickle):
     """Multi-objective Breakthrough.
 
     MO-Breakthrough is a multi-objective variant of the two-player, single-objective turn-based board game Breakthrough.
@@ -254,9 +229,9 @@ class MOBreakthrough(MOAECEnv, EzPickle):
         return legal_moves
 
     def _get_square(self, x, y):
-        """Returns the piece at the given coordinates, provided the coordinates are legal. Otherwise returns MOBreakthrough.OFF_BOARD."""
+        """Returns the piece at the given coordinates, provided the coordinates are legal. Otherwise returns _MOBreakthrough.OFF_BOARD."""
         if x < 0 or x > self.board_width - 1 or y < 0 or y > self.board_height - 1:
-            return MOBreakthrough.OFF_BOARD
+            return _MOBreakthrough.OFF_BOARD
         return self.board[x][y]
 
     @override
@@ -276,9 +251,9 @@ class MOBreakthrough(MOAECEnv, EzPickle):
         move_direction = 1 if agent_piece == 1 else -1
         self.board[x][y] = 0
         capture = False
-        if self.board[x + MOBreakthrough.ANGLES.index(direction) - 1][y + move_direction] != 0:
+        if self.board[x + _MOBreakthrough.ANGLES.index(direction) - 1][y + move_direction] != 0:
             capture = True
-        self.board[x + MOBreakthrough.ANGLES.index(direction) - 1][y + move_direction] = agent_piece
+        self.board[x + _MOBreakthrough.ANGLES.index(direction) - 1][y + move_direction] = agent_piece
         self.move_count += 1
 
         # handle the rewards
@@ -363,12 +338,12 @@ class MOBreakthrough(MOAECEnv, EzPickle):
 
     def _move_to_int(self, x, y, direction):
         """Converts move coordinates and direction to integer move encoding."""
-        return x * 3 * self.board_height + y * 3 + MOBreakthrough.ANGLES.index(direction)
+        return x * 3 * self.board_height + y * 3 + _MOBreakthrough.ANGLES.index(direction)
 
     def _int_to_move(self, move):
         """Converts integer move encoding to move coordinates and direction."""
         return (
             (move // 3) // self.board_height,
             (move // 3) % self.board_height,
-            MOBreakthrough.ANGLES[move % 3],
+            _MOBreakthrough.ANGLES[move % 3],
         )

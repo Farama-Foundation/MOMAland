@@ -5,10 +5,10 @@ This script reads documentation from /momaland and puts it into md files inside 
 from contextlib import closing
 from pathlib import Path
 
-from pettingzoo import aec_registry, spec
+from pettingzoo import aec_registry, make, spec
 from tqdm import tqdm
 
-from momaland import make
+import momaland  # noqa: F401 - register environments
 
 
 def trim(docstring):

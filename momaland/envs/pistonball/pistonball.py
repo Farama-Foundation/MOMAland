@@ -5,55 +5,24 @@ from typing_extensions import override
 import numpy as np
 from gymnasium.spaces import Box
 from pettingzoo.butterfly.pistonball.pistonball import FPS
-from pettingzoo.butterfly.pistonball.pistonball import raw_env as PistonballEnv
+from pettingzoo.butterfly.pistonball.pistonball import raw_env as _PistonballEnv
 from pettingzoo.utils import wrappers
 
 from momaland.utils.conversions import mo_aec_to_parallel
 from momaland.utils.env import MOAECEnv
 
 
-def env(**kwargs):
-    """Returns the wrapped environment in `AEC` format.
-
-    Args:
-        **kwargs: keyword args to forward to the raw_env function.
-
-    Returns:
-        A fully wrapped AEC env.
-    """
-    env = raw_env(**kwargs)
+def _make_aec(**kwargs):
+    env = _MOPistonball(**kwargs)
     env = wrappers.ClipOutOfBoundsWrapper(env)
     return env
 
 
-def parallel_env(**kwargs):
-    """Returns the wrapped env in `parallel` format.
-
-    Args:
-        **kwargs: keyword args to forward to the raw_env function.
-
-    Returns:
-        A fully wrapped parallel env.
-    """
-    env = raw_env(**kwargs)
-    env = mo_aec_to_parallel(env)
-    return env
+def _make_parallel(**kwargs):
+    return mo_aec_to_parallel(_MOPistonball(**kwargs))
 
 
-def raw_env(**kwargs):
-    """Returns the environment in `AEC` format.
-
-    Args:
-        **kwargs: keyword args to forward to create the `MOPistonball` environment.
-
-    Returns:
-        A raw env.
-    """
-    env = MOPistonball(**kwargs)
-    return env
-
-
-class MOPistonball(MOAECEnv, PistonballEnv):
+class _MOPistonball(MOAECEnv, _PistonballEnv):
     """An `AEC` environment where pistons need to cooperate to move a ball towards the edge of the window.
 
     ## Observation Space

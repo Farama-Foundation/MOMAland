@@ -38,38 +38,13 @@ def get_image(path):
     return sfc
 
 
-def env(**kwargs):
-    """Returns the wrapped MOConnect4 environment in `AEC` format.
-
-    Args:
-        **kwargs: keyword args to forward to the raw_env function
-
-    Returns:
-        A fully wrapped AEC env
-    """
-    env = raw_env(**kwargs)
-    # This wrapper terminates the game with the current player losing in case of illegal values.
-    # env = wrappers.TerminateIllegalWrapper(env, illegal_reward=-1)
-    # Asserts if the action given to step is outside of the action space.
+def _make_aec(**kwargs):
+    env = _MOConnect4(**kwargs)
     env = wrappers.AssertOutOfBoundsWrapper(env)
-    # Checks if function calls or attribute access are in a disallowed order.
-    # env = wrappers.OrderEnforcingWrapper(env)
     return env
 
 
-def raw_env(**kwargs):
-    """Returns the MOConnect4 environment in `AEC` format.
-
-    Args:
-        **kwargs: keyword args to forward to create the `MOConnect4` environment.
-
-    Returns:
-        A raw env.
-    """
-    return MOConnect4(**kwargs)
-
-
-class MOConnect4(MOAECEnv, EzPickle):
+class _MOConnect4(MOAECEnv, EzPickle):
     """Multi-objective Connect Four.
 
     MO-Connect4 is a multi-objective variant of the two-player, single-objective turn-based board game Connect 4.

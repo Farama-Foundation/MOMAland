@@ -22,35 +22,18 @@ from momaland.utils.conversions import mo_parallel_to_aec
 from momaland.utils.env import MOParallelEnv
 
 
-def parallel_env(**kwargs):
-    """Env factory function for the route choice game."""
-    return raw_env(**kwargs)
-
-
-def env(**kwargs):
-    """Auto-wrapper for the route choice game.
-
-    Args:
-        **kwargs: keyword args to forward to the parallel_env function.
-
-    Returns:
-        A fully wrapped AEC env
-    """
-    env = parallel_env(**kwargs)
-    # convert parallel version of the env to an AEC version
+def _make_aec(**kwargs):
+    env = _MORouteChoice(**kwargs)
     env = mo_parallel_to_aec(env)
-
-    # this wrapper helps error handling for discrete action spaces
     env = wrappers.AssertOutOfBoundsWrapper(env)
     return env
 
 
-def raw_env(**kwargs):
-    """Env factory function for the route choice game."""
-    return MORouteChoice(**kwargs)
+def _make_parallel(**kwargs):
+    return _MORouteChoice(**kwargs)
 
 
-class MORouteChoice(MOParallelEnv, EzPickle):
+class _MORouteChoice(MOParallelEnv, EzPickle):
     """A `Parallel` environment where drivers learn to travel from a source to a destination while avoiding congestion.
 
     Multi-objective version of Braess' Paradox where drivers have two objectives: travel time and monetary cost.

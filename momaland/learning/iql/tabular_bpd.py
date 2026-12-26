@@ -2,15 +2,12 @@
 
 import numpy as np
 from gymnasium.spaces import Discrete
+from pettingzoo.utils.wrappers import BaseParallelWrapper
 
-from momaland.envs.beach.beach import (
-    MOBeachDomain,
-    _global_capacity_reward,
-    _global_mixture_reward,
-)
+from momaland.envs.beach.beach import _global_capacity_reward, _global_mixture_reward
 
 
-class TabularMOBeachDomainWrapper(MOBeachDomain):
+class TabularMOBeachDomainWrapper(BaseParallelWrapper):
     """Wrapper for the MO-beach domain environment to return only the current beach section as state.
 
     MO-Beach domain returns 5 observations in each timestep:
@@ -28,31 +25,16 @@ class TabularMOBeachDomainWrapper(MOBeachDomain):
     multi-objective multi-agent reinforcement learning.
     """
 
-    def __init__(self, **kwargs):
-        """Initialize the wrapper.
+    def __init__(self, env, *, local_constants, global_constants):
+        """Wrap a registered Beach environment with tabular observations and normalized rewards."""
+        super().__init__(env)
+        self.l_cap_min, self.l_cap_max, self.l_mix_min, self.l_mix_max = local_constants
+        self.g_cap_min, self.g_cap_max, self.g_mix_min, self.g_mix_max = global_constants
+        self.observation_spaces = {agent: Discrete(env.sections) for agent in env.possible_agents}
 
-        Initialize the wrapper and set the observation space to be a discrete space with the number of sections as
-        possible states.
-
-        Additionally, set the normalization constants for the rewards depending on the chosen reward scheme.
-
-        Args:
-            **kwargs: keyword arguments for the MO-beach domain environment
-        """
-        self.l_cap_min, self.l_cap_max, self.l_mix_min, self.l_mix_max = kwargs.pop("local_constants")
-        self.g_cap_min, self.g_cap_max, self.g_mix_min, self.g_mix_max = kwargs.pop("global_constants")
-        super().__init__(**kwargs)
-
-        self.observation_spaces = dict(
-            zip(
-                self.agents,
-                [
-                    Discrete(
-                        self.sections,
-                    )
-                ],
-            )
-        )
+    def observation_space(self, agent):
+        """Return the discrete section space for this agent."""
+        return self.observation_spaces[agent]
 
     def normalize_objective_rewards(self, reward, reward_scheme):
         """Normalize the rewards based on the provided reward scheme.
@@ -104,8 +86,8 @@ class TabularMOBeachDomainWrapper(MOBeachDomain):
         section_agent_types = np.zeros((self.sections, len(self.type_distribution)))
 
         for i in range(len(self.possible_agents)):
-            section_consumptions[self._state[i]] += 1
-            section_agent_types[self._state[i]][self._types[i]] += 1
+            section_consumptions[self.unwrapped._state[i]] += 1
+            section_agent_types[self.unwrapped._state[i]][self.unwrapped._types[i]] += 1
         g_capacity = _global_capacity_reward(self.resource_capacities, section_consumptions)
         g_mixture = _global_mixture_reward(section_agent_types)
         g_capacity_norm, g_mixture_norm = self.normalize_objective_rewards(np.array([g_capacity, g_mixture]), "team")

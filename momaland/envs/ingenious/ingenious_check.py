@@ -4,10 +4,9 @@ import random
 
 import gymnasium
 import numpy as np
+from pettingzoo import make
 
-from momaland.envs.ingenious.ingenious import Ingenious
-
-# from ingenious import MOIngenious
+import momaland  # noqa: F401 - register environments
 from momaland.envs.ingenious.ingenious_base import Hex2ArrayLocation
 
 
@@ -63,7 +62,7 @@ def test_move():
 
     Returns: True or False
     """
-    ig_env = Ingenious(num_agents=2, rack_size=2, num_colors=2, board_size=8)
+    ig_env = make("aec", "momaland/moingenious-v0", num_agents=2, rack_size=2, num_colors=2, board_size=8).unwrapped
     ig_env.reset()
     # print(ig_env.game.board_array, "nweowjrowhafhif!!!!!!!!!")
 
@@ -91,7 +90,7 @@ def test_step():
 
     Returns: True or False
     """
-    ig_env = Ingenious(num_agents=2, rack_size=2, num_colors=2, board_size=8)
+    ig_env = make("aec", "momaland/moingenious-v0", num_agents=2, rack_size=2, num_colors=2, board_size=8).unwrapped
     ig_env.reset()
     flag = True
 
@@ -157,7 +156,7 @@ def test_reset():
     Returns: True or False
 
     """
-    ig_env = Ingenious(num_agents=2, rack_size=2, num_colors=2, board_size=4)
+    ig_env = make("aec", "momaland/moingenious-v0", num_agents=2, rack_size=2, num_colors=2, board_size=4).unwrapped
     ig_env.reset(105)
     train(ig_env)
     ig_env.reset(110)
@@ -186,7 +185,7 @@ def test_reset():
 
 def test_ingenious_rule():
     """Ingenious rule test in a small case setting; when game end successfully, no agent should successively play 3 times."""
-    ig_env = Ingenious(num_agents=2, rack_size=2, num_colors=2, board_size=8)
+    ig_env = make("aec", "momaland/moingenious-v0", num_agents=2, rack_size=2, num_colors=2, board_size=8).unwrapped
     ag = -1
     sum = 0
     ig_env.reset()
@@ -222,7 +221,7 @@ def test_ingenious_rule():
 
 def test_API():
     """Test observe interface in ingenous.py."""
-    ig_env = Ingenious()
+    ig_env = make("aec", "momaland/moingenious-v0").unwrapped
     ig_env.max_score = 10000
     # ag = ig_env.agent_selection
     # obs = ig_env.observe(ag)
@@ -314,7 +313,7 @@ def test_API():
 
 def check_fully_observable():
     """Test observable trigger in ingenous.py."""
-    ig_env = Ingenious(fully_obs=True)
+    ig_env = make("aec", "momaland/moingenious-v0", fully_obs=True).unwrapped
     ig_env.reset()
     ag = ig_env.agent_selection
     obs = ig_env.observe(ag)
@@ -324,7 +323,7 @@ def check_fully_observable():
 
 def check_two_team():
     """Test teammate(reward sharing) in ingenous.py."""
-    ig_env = Ingenious(num_agents=4, reward_mode="two_teams")
+    ig_env = make("aec", "momaland/moingenious-v0", num_agents=4, reward_mode="two_teams").unwrapped
     ig_env.reset()
     ag = ig_env.agent_selection
     obs = ig_env.observe(ag)
@@ -358,7 +357,7 @@ def check_two_team():
 
 def check_collaborative():
     """Test teammate(reward sharing) in ingenous.py."""
-    ig_env = Ingenious(num_agents=4, reward_mode="collaborative")
+    ig_env = make("aec", "momaland/moingenious-v0", num_agents=4, reward_mode="collaborative").unwrapped
     ig_env.reset()
     ag = ig_env.agent_selection
     obs = ig_env.observe(ag)
@@ -416,7 +415,9 @@ def check_parameter_range():
                             )
 
                             try:
-                                ig_env = Ingenious(
+                                ig_env = make(
+                                    "aec",
+                                    "momaland/moingenious-v0",
                                     num_agents=n_player,
                                     rack_size=draw,
                                     num_colors=color,
@@ -424,7 +425,7 @@ def check_parameter_range():
                                     reward_mode=teammate,
                                     fully_obs=fully_obs,
                                     render_mode=None,
-                                )
+                                ).unwrapped
                                 ig_env.reset()
                                 train(ig_env)
                             except Exception as e:

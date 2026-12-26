@@ -1,8 +1,9 @@
-# Importing make from MOMAland registers its environments and uses PettingZoo’s factory.
-from momaland import make
+import pettingzoo
+
+import momaland  # noqa: F401 - register environments
 
 
-env = make("aec", "momaland/mopistonball-v0", render_mode="human")
+env = pettingzoo.make("aec", "momaland/mopistonball-v0", render_mode="human")
 env.reset(seed=42)
 
 for agent in env.agent_iter():

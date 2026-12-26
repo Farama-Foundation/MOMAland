@@ -39,7 +39,7 @@ This does not include dependencies for all components of MOMAland (not everythin
 
 ## API
 <!-- start snippet-usage -->
-Import `momaland` to register its environments, then use PettingZoo's `make` function. The first argument selects `"aec"` or `"parallel"` and the second is a namespaced environment ID. You can also use `from momaland import make` to register the environments and import the same function in one step.
+Import `momaland` to register its environments, then use PettingZoo's `make` function. The first argument selects `"aec"` or `"parallel"` and the second is a namespaced environment ID.
 
 ```python
 import numpy as np
@@ -81,8 +81,10 @@ For details on multi-objective multi-agent RL definitions, see [Multi-Objective 
 You can also check more examples in this Colab notebook! [![MOMAland Demo in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Farama-Foundation/momaland/blob/main/momaland_demo.ipynb)
 <!-- end snippet-usage -->
 
-MOMAland requires PettingZoo 1.27.0 or newer. Existing versioned modules and their
-`.env()`, `.parallel_env()`, and `.raw_env()` constructors remain supported.
+MOMAland requires PettingZoo 1.27.0 or newer. Replace versioned module imports,
+direct constructors and the `momaland.make` alias with `import momaland` and
+`pettingzoo.make`. Pass environment options by keyword. Use `env.unwrapped`
+to inspect the underlying environment.
 Training scripts also accept legacy IDs such as `moitem_gathering_v0`.
 
 All 13 environments support AEC. The parallel API supports `mobeach`,
@@ -110,7 +112,7 @@ Here is a list of algorithms that are currently implemented:
 <!-- end learning-algorithms -->
 
 ## Environment Versioning
-MOMAland keeps strict versioning for reproducibility reasons. Registry IDs end in a version suffix such as `-v0` and legacy module names use `_v0`.  When changes are made to environments that might impact learning results, the number is increased by one to prevent potential confusion.
+MOMAland keeps strict versioning for reproducibility reasons. Registry IDs end in a version suffix such as `-v0` and legacy training IDs use `_v0`.  When changes are made to environments that might impact learning results, the number is increased by one to prevent potential confusion.
 
 ## Development Roadmap
 We have a roadmap for future development available [here](https://github.com/Farama-Foundation/momaland/issues/56).

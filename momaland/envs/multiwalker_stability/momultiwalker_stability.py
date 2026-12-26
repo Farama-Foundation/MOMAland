@@ -9,7 +9,7 @@ from typing_extensions import override
 import numpy as np
 from gymnasium.spaces import Box
 from pettingzoo.sisl.multiwalker.multiwalker import FPS
-from pettingzoo.sisl.multiwalker.multiwalker import raw_env as pz_multiwalker
+from pettingzoo.sisl.multiwalker.multiwalker import raw_env as _pz_multiwalker
 from pettingzoo.utils import wrappers
 
 from momaland.envs.multiwalker_stability.momultiwalker_stability_base import (
@@ -19,48 +19,17 @@ from momaland.utils.conversions import mo_aec_to_parallel
 from momaland.utils.env import MOAECEnv
 
 
-def env(**kwargs):
-    """Returns the wrapped environment in `AEC` format.
-
-    Args:
-        **kwargs: keyword args to forward to the raw_env function.
-
-    Returns:
-        A fully wrapped AEC env.
-    """
-    env = raw_env(**kwargs)
+def _make_aec(**kwargs):
+    env = _MOMultiwalkerStability(**kwargs)
     env = wrappers.ClipOutOfBoundsWrapper(env)
     return env
 
 
-def parallel_env(**kwargs):
-    """Returns the wrapped env in `parallel` format.
-
-    Args:
-        **kwargs: keyword args to forward to the raw_env function.
-
-    Returns:
-        A fully wrapped parallel env.
-    """
-    env = raw_env(**kwargs)
-    env = mo_aec_to_parallel(env)
-    return env
+def _make_parallel(**kwargs):
+    return mo_aec_to_parallel(_MOMultiwalkerStability(**kwargs))
 
 
-def raw_env(**kwargs):
-    """Returns the environment in `AEC` format.
-
-    Args:
-        **kwargs: keyword args to forward to create the `MOMultiwalker` environment.
-
-    Returns:
-        A raw env.
-    """
-    env = MOMultiwalkerStability(**kwargs)
-    return env
-
-
-class MOMultiwalkerStability(MOAECEnv, pz_multiwalker):
+class _MOMultiwalkerStability(MOAECEnv, _pz_multiwalker):
     """A multi-objective adaptation of the [Multiwalker](https://pettingzoo.farama.org/environments/sisl/multiwalker/) environment from PettingZoo.
 
     ## Observation Space
@@ -130,9 +99,9 @@ class MOMultiwalkerStability(MOAECEnv, pz_multiwalker):
 
 
 if __name__ == "__main__":
-    from momaland.envs.multiwalker_stability import momultiwalker_stability_v0
+    from pettingzoo import make
 
-    test_env = momultiwalker_stability_v0.env(render_mode="human")
+    test_env = make("aec", "momaland/momultiwalker_stability-v0", render_mode="human")
 
     test_env.reset()
     for agent in test_env.agent_iter():

@@ -3,31 +3,40 @@
 import subprocess
 import sys
 from importlib import import_module
+from importlib.util import find_spec
 
 import numpy as np
 import pytest
 from pettingzoo import AECEnv, ParallelEnv, aec_registry, make, parallel_registry
 from pettingzoo.env_registry.exceptions import NameNotFound, PettingZooRegistryError
 
+from momaland.learning.iql.tabular_bpd import TabularMOBeachDomainWrapper
 from momaland.learning.morl.sa_env_factory import make_single_agent_bpd_env
-from momaland.utils.all_modules import all_environments
 from momaland.utils.registration import env_id_to_name, normalize_env_id
 
 
-# `all_modules` lists the legacy versioned modules. The registry must stay in sync with it: every
-# module is registered for AEC, and for parallel exactly when it exposes `parallel_env`.
-AEC_IDS = {normalize_env_id(name) for name in all_environments}
-PARALLEL_IDS = {normalize_env_id(name) for name, module in all_environments.items() if hasattr(module, "parallel_env")}
-AEC_ONLY_IDS = AEC_IDS - PARALLEL_IDS
+PARALLEL_IDS = {
+    "momaland/mobeach-v0",
+    "momaland/catch-v0",
+    "momaland/escort-v0",
+    "momaland/surround-v0",
+    "momaland/mogem_mining-v0",
+    "momaland/moitem_gathering-v0",
+    "momaland/momultiwalker_stability-v0",
+    "momaland/mopistonball-v0",
+    "momaland/moroute_choice-v0",
+}
+AEC_ONLY_IDS = {
+    "momaland/mobreakthrough-v0",
+    "momaland/moconnect4-v0",
+    "momaland/moingenious-v0",
+    "momaland/mosame_game-v0",
+}
+AEC_IDS = PARALLEL_IDS | AEC_ONLY_IDS
 
 
 def _momaland_ids(registry):
     return {key for key in registry if key.startswith("momaland/")}
-
-
-def _resolve(entry_point):
-    module_name, attr = entry_point.split(":")
-    return getattr(import_module(module_name), attr)
 
 
 def test_registry_coverage():
@@ -35,13 +44,20 @@ def test_registry_coverage():
     assert _momaland_ids(parallel_registry) == PARALLEL_IDS
 
 
-@pytest.mark.parametrize("name", sorted(all_environments))
-def test_registry_matches_legacy_modules(name):
-    module = all_environments[name]
-    env_id = normalize_env_id(name)
-    assert _resolve(aec_registry[env_id].entry_point) is module.env
+@pytest.mark.parametrize("env_id", sorted(AEC_IDS))
+def test_private_entry_points(env_id):
+    module_name, attr = aec_registry[env_id].entry_point.split(":")
+    assert attr.startswith("_")
     if env_id in PARALLEL_IDS:
-        assert _resolve(parallel_registry[env_id].entry_point) is module.parallel_env
+        assert parallel_registry[env_id].entry_point.startswith(f"{module_name}:_")
+    package = module_name.rsplit(".", 1)[0]
+    assert find_spec(f"{package}.{env_id_to_name(env_id)}") is None
+    module = import_module(module_name)
+    for name, value in vars(module).items():
+        if isinstance(value, type) and value.__module__ == module_name and issubclass(value, (AECEnv, ParallelEnv)):
+            assert name.startswith("_")
+    for name in ("env", "raw_env", "parallel_env"):
+        assert not hasattr(module, name)
 
 
 def test_import_does_not_load_environment_implementations():
@@ -51,7 +67,7 @@ import sys
 import momaland
 import pettingzoo
 
-assert momaland.make is pettingzoo.make
+assert not hasattr(momaland, "make")
 assert momaland.envs.beach
 assert "momaland/mobeach-v0" in pettingzoo.aec_registry
 assert "momaland/mobeach-v0" in pettingzoo.parallel_registry
@@ -105,19 +121,28 @@ def test_parallel_factory(env_id):
         env.close()
 
 
-@pytest.mark.parametrize("api,constructor", [("aec", "env"), ("parallel", "parallel_env")])
-def test_kwargs_and_legacy_constructor_equivalence(api, constructor):
-    kwargs = {"num_timesteps": 3, "render_mode": None}
-    env = make(api, "momaland/moitem_gathering-v0", **kwargs)
-    module = import_module("momaland.envs.item_gathering.moitem_gathering_v0")
-    legacy = getattr(module, constructor)(**kwargs)
+@pytest.mark.parametrize("api", ["aec", "parallel"])
+def test_kwargs_reach_environment(api):
+    env = make(api, "momaland/moitem_gathering-v0", num_timesteps=3, render_mode=None)
     try:
-        assert type(env) is type(legacy)
-        assert env.unwrapped.num_timesteps == legacy.unwrapped.num_timesteps == 3
-        assert env.unwrapped.reward_spaces == legacy.unwrapped.reward_spaces
+        assert env.unwrapped.num_timesteps == 3
     finally:
         env.close()
-        legacy.close()
+
+
+def test_tabular_beach_wraps_registered_environment():
+    env = make("parallel", "momaland/mobeach-v0", num_timesteps=1)
+    constants = (0, 1, 0, 1)
+    wrapped = TabularMOBeachDomainWrapper(env, local_constants=constants, global_constants=constants)
+    try:
+        observations, _ = wrapped.reset(seed=42)
+        for agent, obs in observations.items():
+            assert wrapped.observation_space(agent).contains(obs)
+        actions = {a: wrapped.action_space(a).sample() for a in wrapped.agents}
+        _, rewards, _, _, infos = wrapped.step(actions)
+        assert all(rewards[a].shape == (2,) and "g_mix" in infos[a] for a in actions)
+    finally:
+        wrapped.close()
 
 
 @pytest.mark.parametrize("env_id", sorted(AEC_ONLY_IDS))

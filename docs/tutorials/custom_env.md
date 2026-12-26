@@ -7,19 +7,15 @@ firstpage:
 `pre-commit install` to initialize pre-commit hooks. `pip install pre-commit` if you don't have the package.
 1. Create a new environment package in `momaland/envs/`
 2. Create a new environment class in `momaland/envs/<env_name>/<env_name>.py`, this class should extend `MOParallelEnv` or `MOAECEnv`. Override the PettingZoo methods (see their [documentation](https://pettingzoo.farama.org/api/aec/)). Additionally, you should define a member `self.reward_spaces` that is a dictionary of space specifying the shape of the reward vector of each agent, as well as a method `reward_space(self, agent) -> Space` that returns the reward space of a given agent.
-3. Define the factory functions to create your class: `parallel_env` returns a parallel version of the env, `env` returns an AEC version, and `raw_env` that is the pure class constructor (it is not used in practice).
-- (!) Use the conversions that are defined inside our repository, e.g. `mo_parallel_to_aec` instead of `parallel_to_aec` from PZ.
-4. Add a versioned constructor of your env in the directory which exports the factory functions (see `mobeach_v0.py` for an example).
-5. Add the versioned module path relative to `momaland.envs` to `_ENVIRONMENTS` in `momaland/envs/__init__.py`. Use `True` if the module exports `parallel_env` and `False` for an AEC-only environment.
+3. Keep the implementation class private. Define `_make_aec(**kwargs)` and, for environments with simultaneous actions, `_make_parallel(**kwargs)`. Use MOMAland's conversions such as `mo_parallel_to_aec` to preserve vector rewards.
+4. Add the environment ID, implementation module relative to `momaland.envs`, and Parallel API support flag to `_ENVIRONMENTS` in `momaland/envs/__init__.py`.
 
    ```python
-   ("my_env.my_env_v0", True),
+   ("momaland/my_env-v0", "my_env.my_env", True),
    ```
 
-   This registers `momaland/my_env-v0` for both APIs. PettingZoo loads the versioned module when the user calls `make`.
-
-6. Add the versioned module to `momaland/utils/all_modules.py` for backward compatibility. The registration tests check that both APIs use the same factories as the versioned modules.
-7. Run `pytest tests` to check construction, API behavior, and vector rewards.
+   Use `False` for AEC-only environments. PettingZoo loads the implementation on the first call to `make`.
+5. Add the ID to the expected set in `tests/test_registration.py` and run `pytest tests` to check construction, API behavior, and vector rewards.
 
 Users can then create the environment with `make`.
 
