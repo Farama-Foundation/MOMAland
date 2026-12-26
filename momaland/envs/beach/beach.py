@@ -3,12 +3,15 @@
 From Mannion, P., Devlin, S., Duggan, J., and Howley, E. (2018). Reward shaping for knowledge-based multi-objective multi-agent reinforcement learning.
 """
 
+import colorsys
 import functools
+import math
 import random
 import warnings
 from typing_extensions import override
 
 import numpy as np
+import pygame
 from gymnasium.logger import warn
 from gymnasium.spaces import Box, Discrete
 from gymnasium.utils import EzPickle
@@ -16,6 +19,7 @@ from pettingzoo.utils import wrappers
 
 from momaland.utils.conversions import mo_parallel_to_aec
 from momaland.utils.env import MOParallelEnv
+from momaland.utils.rendering import PygameRenderer
 
 
 LEFT = -1
@@ -82,11 +86,16 @@ class MOBeachDomain(MOParallelEnv, EzPickle):
     'type_distribution' argument. The default is a uniform distribution over all types.
 
     ## Episode Termination
-    The episode is terminated if num_timesteps is reached. The default value is 100.
+    The episode is terminated if num_timesteps is reached. The default value is 1.
     Agents only receive the reward after the last timestep.
 
     ## Episode Truncation
     The problem is not truncated. It has a maximum number of timesteps.
+
+    ## Rendering
+    Use `render_mode="human"` for a window or `"rgb_array"` for a NumPy frame.
+    Each dot represents one agent. Dots are grouped by type and share one size across all sections.
+    The counts show occupancy and capacity. Red outlines mark sections over capacity.
 
     ## Arguments
     - 'num_timesteps (int)': number of timesteps in the domain. Default: 1
@@ -100,9 +109,10 @@ class MOBeachDomain(MOParallelEnv, EzPickle):
     """
 
     metadata = {
-        "render_modes": ["human"],
+        "render_modes": ["human", "rgb_array"],
         "name": "mobeach_v0",
         "central_observation": True,
+        "render_fps": 5,
     }
 
     def __init__(
@@ -202,6 +212,11 @@ class MOBeachDomain(MOParallelEnv, EzPickle):
             )
         )
 
+        self._renderer = None
+        self.type_colors = _generate_type_colors(len(self.type_distribution))
+        if render_mode is not None and render_mode not in self.metadata["render_modes"]:
+            raise ValueError(f"Unsupported render mode {render_mode!r}")
+
     # this cache ensures that same space object is returned for the same agent
     # allows action space seeding to work as expected
     @functools.lru_cache(maxsize=None)
@@ -226,19 +241,74 @@ class MOBeachDomain(MOParallelEnv, EzPickle):
 
     @override
     def render(self):
-        """Renders the environment.
-
-        In human mode, it can print to terminal, open
-        up a graphical window, or open up some other display that a human can see and understand.
-        """
+        """Show the distribution of agent types and the load relative to capacity in each section."""
         if self.render_mode is None:
             warn("You are calling render method without specifying any render mode.")
             return
 
+        # Wrap sections and the type key independently. The canvas stays fixed throughout an episode.
+        rows = math.ceil(self.sections / 10)
+        columns = math.ceil(self.sections / rows)
+        width = min(1200, max(680, columns * 150))
+        legend_columns = (width - 180) // 100
+        header = 62 + 28 * math.ceil(len(self.type_distribution) / legend_columns)
+        row_height = max(105, min(310, 700 // rows))
+        if self._renderer is None:
+            size = (width, header + rows * row_height + 12)
+            self._renderer = PygameRenderer(self.render_mode, size, "MO-Beach")
+        renderer = self._renderer
+        surface = renderer.surface
+        sand, ocean, ink = (255, 242, 209), (11, 93, 112), (31, 55, 69)
+        red, white = (188, 53, 52), (255, 255, 255)
+        surface.fill(sand)
+        pygame.draw.rect(surface, ocean, (0, 0, width, header - 8))
+        pygame.draw.rect(surface, (80, 201, 192), (0, header - 8, width, 5))
+        renderer.text("MO-Beach", (80, 26), 34, white)
+        renderer.text(f"Step {self.episode_num} / {self.num_timesteps}", (width - 94, 26), 24, white)
+        for index, color in enumerate(self.type_colors):
+            x = 30 + index % legend_columns * 100
+            y = 58 + index // legend_columns * 28
+            pygame.draw.circle(surface, color, (x, y), 8)
+            renderer.text(f"Type {index}", (x + 43, y), 21, white)
+        pygame.draw.rect(surface, (255, 143, 120), (width - 158, 50, 16, 16), 3, border_radius=3)
+        renderer.text("Over capacity", (width - 78, 58), 21, white)
+
+        # The terminal step empties self.agents, but the final positions still belong in the frame.
+        groups = [[] for _ in range(self.sections)]
+        for section, kind in zip(self._state, self._types):
+            groups[section].append(kind)
+
+        # All sections use the same grid so each dot represents the same area.
+        cell_width = (width - 20) // columns
+        usable_width, usable_height = cell_width - 24, row_height - 76
+        peak = max(map(len, groups), default=0)
+        across = max(1, math.ceil(math.sqrt(peak * usable_width / usable_height)))
+        down = max(1, math.ceil(peak / across))
+        spacing = min(34, usable_width / across, usable_height / down)
+        radius = max(1, int(spacing * 0.39))
+        for section, kinds in enumerate(groups):
+            x = (width - columns * cell_width) // 2 + (section % columns) * cell_width
+            y = header + (section // columns) * row_height
+            capacity = self.resource_capacities[section]
+            over = len(kinds) > capacity
+            rect = pygame.Rect(x + 3, y + 4, cell_width - 6, row_height - 8)
+            pygame.draw.rect(surface, (255, 249, 232), rect, border_radius=9)
+            pygame.draw.rect(surface, red if over else (213, 190, 147), rect, 3 if over else 1, border_radius=9)
+            renderer.text(f"Section {section}", (rect.centerx, y + 22), 21, ink)
+            renderer.text(f"{len(kinds)} / {capacity}", (rect.centerx, rect.bottom - 18), 24, red if over else ink)
+            for i, kind in enumerate(sorted(kinds)):
+                cx = rect.centerx + (i % across - (across - 1) / 2) * spacing
+                cy = y + 38 + (i // across + 0.5) * spacing
+                pygame.draw.circle(surface, self.type_colors[kind], (round(cx), round(cy)), radius)
+
+        return renderer.present(self.metadata["render_fps"])
+
     @override
     def close(self):
-        """Close should release any graphical displays, subprocesses, network connections or any other environment data which should not be kept around after the user is no longer using the environment."""
-        pass
+        """Release the renderer without affecting other environments."""
+        if self._renderer is not None:
+            self._renderer.close()
+            self._renderer = None
 
     @override
     def reset(self, seed=None, options=None):
@@ -384,6 +454,16 @@ class MOBeachDomain(MOParallelEnv, EzPickle):
             section_consumptions[self._state[i]] += 1
             section_agent_types[self._state[i]][self._types[i]] += 1
         return section_consumptions, section_agent_types
+
+
+def _generate_type_colors(num_types):
+    """Returns a list of `num_types` visually distinct RGB colors, starting with blue and orange."""
+    colors = []
+    for i in range(num_types):
+        hue = (0.59 + i * 0.618034) % 1 if i != 1 else 0.09
+        r, g, b = colorsys.hsv_to_rgb(hue, 0.8, 0.9)
+        colors.append((int(r * 255), int(g * 255), int(b * 255)))
+    return colors
 
 
 def _global_capacity_reward(capacities, consumptions):
