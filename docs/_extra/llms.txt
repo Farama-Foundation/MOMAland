@@ -1,0 +1,36 @@
+# MOMAland
+
+> MOMAland is a standardized API and a suite of environments for multi-objective multi-agent reinforcement learning (MOMARL). It extends the PettingZoo API (AEC and Parallel) with vector rewards, with one entry per objective for each agent.
+
+Key points for using MOMAland:
+
+- Install with `pip install momaland`; `pip install "momaland[all]"` installs the dependencies of all environments and `"momaland[learning]"` those of the supplied learning algorithms.
+- Environment modules live in `momaland.envs.<family>`, e.g., `from momaland.envs.multiwalker_stability import momultiwalker_stability_v0` or `from momaland.envs.crazyrl.catch import catch_v0`. Create an AEC environment with `.env()` or a Parallel environment with `.parallel_env()`.
+- The interaction loops are the same as in PettingZoo, but rewards are NumPy arrays: `env.last()` returns `(observation, vec_reward, termination, truncation, info)` and the Parallel `step` returns a dictionary of vector rewards. Each agent's reward space is `env.reward_space(agent)`.
+- To use single-objective (PettingZoo) algorithms, scalarize the rewards with `momaland.utils.parallel_wrappers.LinearizeReward` (or its AEC equivalent in `momaland.utils.aec_wrappers`).
+
+Every page is also available as markdown by replacing the trailing `/` of its URL with `.md` (e.g., https://momaland.farama.org/api/aec.md), as linked below. These URLs are for the latest release; the docs for the main branch and older releases are at `https://momaland.farama.org/main/` and `https://momaland.farama.org/v<version>/`.
+
+## Introduction
+
+- [Install](https://momaland.farama.org/introduction/install.md): Installing `momaland` and its optional dependencies
+
+## API
+
+- [AEC](https://momaland.farama.org/api/aec.md): The multi-objective agent-environment-cycle API (`MOAECEnv`) and its interaction loop
+- [Parallel](https://momaland.farama.org/api/parallel.md): The multi-objective Parallel API (`MOParallelEnv`) and its interaction loop
+- [Wrappers and Utils](https://momaland.farama.org/api/wrappers.md): Conversions between AEC and Parallel environments, and the `LinearizeReward`, `NormalizeReward` and `RecordEpisodeStatistics` wrappers
+
+## Environments
+
+- [All Environments](https://momaland.farama.org/environments/all-envs.md): Overview of the environments, from the MO/MARL literature and multi-objective versions of PettingZoo environments: [Catch](https://momaland.farama.org/environments/catch.md), [Escort](https://momaland.farama.org/environments/escort.md), [Surround](https://momaland.farama.org/environments/surround.md), [MO-Beach](https://momaland.farama.org/environments/mobeach.md), [MO-Breakthrough](https://momaland.farama.org/environments/mobreakthrough.md), [MO-Connect4](https://momaland.farama.org/environments/moconnect4.md), [MO-GemMining](https://momaland.farama.org/environments/mogem_mining.md), [MO-Ingenious](https://momaland.farama.org/environments/moingenious.md), [MO-ItemGathering](https://momaland.farama.org/environments/moitem_gathering.md), [MO-MultiwalkerStability](https://momaland.farama.org/environments/momultiwalker_stability.md), [MO-Pistonball](https://momaland.farama.org/environments/mopistonball.md), [MO-RouteChoice](https://momaland.farama.org/environments/moroute_choice.md), [MO-SameGame](https://momaland.farama.org/environments/mosame_game.md)
+
+## Tutorials
+
+- [Making a Custom Environment](https://momaland.farama.org/tutorials/custom_env.md): Steps to add a new environment that extends `MOParallelEnv` or `MOAECEnv`, with its reward spaces and factory functions
+- [Learning algorithms](https://momaland.farama.org/tutorials/learning_algorithms.md): The single-file MOMARL learning algorithms provided in the `learning/` directory
+
+## Optional
+
+- [Release notes](https://momaland.farama.org/release_notes.md)
+- [Source code](https://github.com/Farama-Foundation/momaland)
