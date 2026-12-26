@@ -374,6 +374,10 @@
             
             <section class="tex2jax_ignore mathjax_ignore" id="mo-beach">
 <h1>MO-Beach<a class="headerlink" href="#mo-beach" title="Link to this heading">¶</a></h1>
+<figure class="align-default" id="mobeach">
+<a class="reference internal image-reference" href="../../_images/mobeach.gif"><img alt="../../_images/mobeach.gif" src="../../_images/mobeach.gif" style="width: 200px;" />
+</a>
+</figure>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
@@ -436,12 +440,18 @@ If the mode is ‘team’, the reward is summed over all sections.</p></li>
 </section>
 <section id="episode-termination">
 <h2>Episode Termination<a class="headerlink" href="#episode-termination" title="Link to this heading">¶</a></h2>
-<p>The episode is terminated if num_timesteps is reached. The default value is 100.
+<p>The episode is terminated if num_timesteps is reached. The default value is 1.
 Agents only receive the reward after the last timestep.</p>
 </section>
 <section id="episode-truncation">
 <h2>Episode Truncation<a class="headerlink" href="#episode-truncation" title="Link to this heading">¶</a></h2>
 <p>The problem is not truncated. It has a maximum number of timesteps.</p>
+</section>
+<section id="rendering">
+<h2>Rendering<a class="headerlink" href="#rendering" title="Link to this heading">¶</a></h2>
+<p>Use <code class="docutils literal notranslate"><span class="pre">render_mode=&quot;human&quot;</span></code> for a window or <code class="docutils literal notranslate"><span class="pre">&quot;rgb_array&quot;</span></code> for a NumPy frame.
+Each dot represents one agent. Dots are grouped by type and share one size across all sections.
+The counts show occupancy and capacity. Red outlines mark sections over capacity.</p>
 </section>
 <section id="arguments">
 <h2>Arguments<a class="headerlink" href="#arguments" title="Link to this heading">¶</a></h2>
@@ -535,6 +545,7 @@ Agents only receive the reward after the last timestep.</p>
 <li><a class="reference internal" href="#starting-state">Starting State</a></li>
 <li><a class="reference internal" href="#episode-termination">Episode Termination</a></li>
 <li><a class="reference internal" href="#episode-truncation">Episode Truncation</a></li>
+<li><a class="reference internal" href="#rendering">Rendering</a></li>
 <li><a class="reference internal" href="#arguments">Arguments</a></li>
 </ul>
 </li>

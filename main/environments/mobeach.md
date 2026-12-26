@@ -1,5 +1,7 @@
 # MO-Beach
 
+![image](_static/gifs/mobeach.gif)
+
 |                   |                                      |
 |-------------------|--------------------------------------|
 | Agents names      | `agent_i for i in [0, 99]`           |
@@ -44,12 +46,18 @@ The initial position is a uniform random distribution of agents over the section
 
 ## Episode Termination
 
-The episode is terminated if num_timesteps is reached. The default value is 100.
+The episode is terminated if num_timesteps is reached. The default value is 1.
 Agents only receive the reward after the last timestep.
 
 ## Episode Truncation
 
 The problem is not truncated. It has a maximum number of timesteps.
+
+## Rendering
+
+Use `render_mode="human"` for a window or `"rgb_array"` for a NumPy frame.
+Each dot represents one agent. Dots are grouped by type and share one size across all sections.
+The counts show occupancy and capacity. Red outlines mark sections over capacity.
 
 ## Arguments
 

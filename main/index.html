@@ -453,9 +453,13 @@ An API standard for multi-objective multi-agent reinforcement learning (MOMARL)
 <p>This does not include dependencies for all components of MOMAland (not everything is required for the basic usage, and some can be problematic to install on certain systems).</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;momaland[testing]&quot;</span></code> to install dependencies for API testing.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;momaland[learning]&quot;</span></code> to install dependencies for the supplied learning algorithms.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;momaland[all]&quot;</span></code> for all dependencies for all components.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;momaland[learning]&quot;</span></code> for learning dependencies. The <code class="docutils literal notranslate"><span class="pre">all</span></code> extra also includes these dependencies.</p></li>
 </ul>
+<p>MOMAland uses <strong>pygame-ce</strong>. It provides the <code class="docutils literal notranslate"><span class="pre">pygame</span></code> import. Installing classic pygame in the same environment can overwrite its files.</p>
+<p>MOMAPPO and the MORL examples also need MORL-Baselines. Until <a class="reference external" href="https://github.com/LucasAlegre/morl-baselines/pull/198">its pygame-ce fix</a> is released, install the full learning setup from the root of this repository in a fresh virtual environment.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[all]"</span><span class="w"> </span>-r<span class="w"> </span>requirements-learning.txt
+</pre></div>
+</div>
 </section>
 <section id="citing">
 <h1>Citing<a class="headerlink" href="#citing" title="Link to this heading">¶</a></h1>
