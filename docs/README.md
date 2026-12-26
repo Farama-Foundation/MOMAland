@@ -29,10 +29,11 @@ sphinx-autobuild -b dirhtml . _build
 
 ## Environment GIFs
 
-From the repository root, regenerate the MO-Beach example with a seeded rollout.
+Run these commands from the repository root. MO-Beach uses a seeded rollout. MO-RouteChoice shows successive one-step episodes as more drivers take the cross-link in the Braess network and then switch back.
 
 ```bash
 python -m momaland.utils.generate_gif_image mobeach_v0 --output docs/_static/gifs/mobeach.gif
+python -m momaland.utils.generate_gif_image moroute_choice_v0 --output docs/_static/gifs/moroute_choice.gif
 ```
 
 ## Agent and LLM support
