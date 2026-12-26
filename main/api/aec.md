@@ -2,7 +2,7 @@
 
 ## Usage
 
-Import `momaland` to register its environments, then use PettingZoo’s `make` function. The first argument selects `"aec"` or `"parallel"` and the second is a namespaced environment ID. You can also use `from momaland import make` to register the environments and import the same function in one step.
+Import `momaland` to register its environments, then use PettingZoo’s `make` function. The first argument selects `"aec"` or `"parallel"` and the second is a namespaced environment ID.
 
 ```python
 import numpy as np
