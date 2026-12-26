@@ -15,7 +15,7 @@ jobs:
     strategy:
       matrix:
         # Keep the full Python matrix on non-PR runs.
-        python-version: ${{ fromJSON(github.event_name == 'pull_request' && '["3.11","3.13"]' || '["3.11","3.12","3.13"]') }}
+        python-version: ${{ fromJSON(github.event_name == 'pull_request' && '["3.11","3.15"]' || '["3.11","3.12","3.13","3.14","3.15"]') }}
     steps:
     - uses: actions/checkout@v7
     - name: Set up Python ${{ matrix.python-version }}
@@ -25,10 +25,11 @@ jobs:
     - name: Install dependencies
       run: |
         pip install uv
-        uv pip install --system pytest
         sudo apt-get update
-        sudo apt-get install libglu1-mesa-dev libgl1-mesa-dev libosmesa6-dev xvfb patchelf ffmpeg cmake swig
-        uv pip install --system -e .[all]
+        sudo apt-get install libglu1-mesa-dev libgl1-mesa-dev libosmesa6-dev xvfb patchelf ffmpeg cmake swig libgmp-dev
+        # Remove the CI pin once LucasAlegre/morl-baselines#198 is released.
+        uv pip install --system -e ".[all,testing]" \
+          "morl-baselines @ https://github.com/LucasAlegre/morl-baselines/archive/4a6d3aac7cbc870eb3fdf5741a01ffcaa293dfcf.tar.gz"
     - name: Full Python tests
       run: |
         pytest tests
