@@ -20,7 +20,6 @@ Central observation:
 import random
 import warnings
 from copy import deepcopy
-from os import path
 from typing_extensions import override
 
 import numpy as np
@@ -30,10 +29,11 @@ from gymnasium.spaces import Box, Discrete, Tuple
 from gymnasium.utils import EzPickle
 from pettingzoo.utils import wrappers
 
-from momaland.envs.item_gathering.asset_utils import get_colored
+from momaland.envs.item_gathering.asset_utils import ASSETS, colored_sprites
 from momaland.envs.item_gathering.map_utils import DEFAULT_MAP, randomise_map
 from momaland.utils.conversions import mo_parallel_to_aec
 from momaland.utils.env import MOParallelEnv
+from momaland.utils.rendering import PygameRenderer
 
 
 ACTIONS = {
@@ -204,18 +204,7 @@ class _MOItemGathering(MOParallelEnv, EzPickle):
             zip(self.agents, [Box(low=0, high=max(item_counts), shape=(self.num_objectives,))] * len(self.agent_positions))
         )
 
-        # pygame
-        self.size = 5
-        self.cell_size = (64, 64)
-        self.window_size = (
-            self.env_map.shape[1] * self.cell_size[1],
-            self.env_map.shape[0] * self.cell_size[0],
-        )
-        self.clock = None
-        self.agent_imgs = []
-        self.item_imgs = []
-        self.map_bg_imgs = []
-        self.window = None
+        self._renderer = None
 
     @override
     def observation_space(self, agent):
@@ -239,79 +228,36 @@ class _MOItemGathering(MOParallelEnv, EzPickle):
         if self.render_mode is None:
             warn("You are calling render method without specifying any render mode.")
             return
-        if self.window is None:
-            # pygame.init() also starts the unused audio mixer and joystick subsystems, whose device
-            # enumeration adds ~0.4s of startup (see Farama-Foundation/MOMAland#71). Only the display
-            # is needed, and it is initialized on the human render path below.
-            get_colored("item", len(self.item_dict))
-            get_colored("agent", len(self.agents))
+        if self._renderer is None:
+            tile = pygame.image.load(ASSETS / "tile_ice.png")
+            self._cell_size = tile.get_width()
+            rows, cols = self.env_map.shape
+            size = (cols * self._cell_size, rows * self._cell_size)
+            self._background = pygame.Surface(size)
+            for row, col in np.ndindex(self.env_map.shape):
+                self._background.blit(tile, (col * self._cell_size, row * self._cell_size))
 
-            if self.render_mode == "human":
-                pygame.display.init()
-                pygame.display.set_caption("Item Gathering")
-                self.window = pygame.display.set_mode(self.window_size)
-            else:
-                self.window = pygame.Surface(self.window_size)
+            # The active agent list may already be empty when rendering the terminal frame.
+            self._agent_imgs = colored_sprites("agent.png", (152, 184, 110), len(self.possible_agents))
+            self._item_imgs = colored_sprites("goal_flag.png", (202, 102, 92), len(self.item_dict))
+            self._renderer = PygameRenderer(self.render_mode, size, "Item Gathering")
 
-            if self.clock is None:
-                self.clock = pygame.time.Clock()
-
-            if not self.agent_imgs:
-                agents = [path.join(path.dirname(__file__), "assets/agent.png")]
-                for i in range(len(self.agents) - 1):
-                    agents.append(path.join(path.dirname(__file__), f"assets/colored/agent{i}.png"))
-                self.agent_imgs = [pygame.transform.scale(pygame.image.load(f_name), self.cell_size) for f_name in agents]
-            if not self.map_bg_imgs:
-                map_bg_imgs = [
-                    path.join(path.dirname(__file__), "assets/map_bg1.png"),
-                    path.join(path.dirname(__file__), "assets/map_bg2.png"),
-                ]
-                self.map_bg_imgs = [
-                    pygame.transform.scale(pygame.image.load(f_name), self.cell_size) for f_name in map_bg_imgs
-                ]
-            if not self.item_imgs:
-                items = [path.join(path.dirname(__file__), "assets/item.png")]
-                for i in range(len(self.item_dict) - 1):
-                    items.append(path.join(path.dirname(__file__), f"assets/colored/item{i}.png"))
-                self.item_imgs = [
-                    pygame.transform.scale(pygame.image.load(f_name), (0.6 * self.cell_size[0], 0.6 * self.cell_size[1]))
-                    for f_name in items
-                ]
-
-        for i in range(self.env_map.shape[0]):
-            for j in range(self.env_map.shape[1]):
-                # background
-                check_board_mask = i % 2 ^ j % 2
-                self.window.blit(
-                    self.map_bg_imgs[check_board_mask],
-                    np.array([j, i]) * self.cell_size[0],
-                )
-
-                # agents
-                if [i, j] in self.agent_positions.tolist():
-                    ind = self.agent_positions.tolist().index([i, j])
-                    self.window.blit(self.agent_imgs[ind], tuple(np.array([j, i]) * self.cell_size[0]))
-
-                # items
-                elif int(self.env_map[i, j]) > 0:
-                    item_value = int(self.env_map[i, j])
-                    if item_value in self.item_dict:
-                        ind = self.item_dict[item_value]
-                        self.window.blit(self.item_imgs[ind], tuple(np.array([j + 0.22, i + 0.25]) * self.cell_size[0]))
-
-        if self.render_mode == "human":
-            pygame.event.pump()
-            pygame.display.update()
-            self.clock.tick(self.metadata["render_fps"])
-        elif self.render_mode == "rgb_array":  # rgb_array
-            return np.transpose(np.array(pygame.surfarray.pixels3d(self.window)), axes=(1, 0, 2))
+        surface = self._renderer.surface
+        surface.blit(self._background, (0, 0))
+        cell = self._cell_size
+        state = self.state()
+        for row, col in np.argwhere(state != 0):
+            value = int(state[row, col])
+            sprite = self._agent_imgs[-value - 1] if value < 0 else self._item_imgs[self.item_dict[value]]
+            center = (col * cell + cell // 2, row * cell + cell // 2)
+            surface.blit(sprite, sprite.get_rect(center=center))
+        return self._renderer.present(self.metadata["render_fps"])
 
     @override
     def close(self):
-        pass
-        # This breaks the pickle tests
-        # if self.render_mode is not None:
-        #     del_colored()
+        if self._renderer is not None:
+            self._renderer.close()
+            self._renderer = None
 
     @override
     def reset(self, seed=None, options=None):
