@@ -2,14 +2,13 @@
 This script reads documentation from /momaland and puts it into md files inside the docs/ directory
 """
 
-import os
-import re
-from dataclasses import dataclass
-from functools import reduce
+from contextlib import closing
+from pathlib import Path
 
+from pettingzoo import aec_registry, spec
 from tqdm import tqdm
 
-from momaland.utils.all_modules import all_environments
+from momaland import make
 
 
 def trim(docstring):
@@ -58,80 +57,22 @@ def check_homogeneous_spaces(spaces):
     return all(space == spaces[0] for space in spaces[1:])
 
 
-pattern = re.compile(r"(?<!^)(?=[A-Z])")
+# Each page documents the latest registered version of one MOMAland environment.
+names = sorted({entry.name for entry in aec_registry.values() if entry.namespace == "momaland"})
+docs_dir = Path(__file__).resolve().parents[1]
+env_dir = docs_dir / "environments"
+env_dir.mkdir(exist_ok=True)
 
-
-@dataclass
-class EnvSpec:
-    id: str
-    module: object
-    version: int
-
-
-filtered_envs_by_type = {}
-
-# Obtain filtered list
-for env_id, env_module in tqdm(all_environments.items()):
-    env_version = int(env_id.split("_v")[-1])
-    env_type = "environments"
-
-    try:
-        if env_type not in filtered_envs_by_type.keys():
-            filtered_envs_by_type[env_type] = {}
-        # only store new entries and higher versions
-        if env_id not in filtered_envs_by_type[env_type] or (
-            env_id in filtered_envs_by_type[env_type] and env_version > filtered_envs_by_type[env_type][env_id].version
-        ):
-            filtered_envs_by_type[env_type][env_id] = EnvSpec(env_id, env_module, env_version)
-
-    except Exception as e:
-        print(e)
-
-# Sort
-filtered_envs = list(
-    reduce(
-        lambda s, x: s + x,
-        map(
-            lambda arr: sorted(arr, key=lambda x: x.id),
-            map(lambda dic: list(dic.values()), list(filtered_envs_by_type.values())),
-        ),
-        [],
-    )
-)
-
-env_dir = os.path.join(os.path.dirname(__file__), "..", "environments")
-dir_exists = os.path.exists(env_dir)
-if not dir_exists:
-    # Create a new directory because it does not exist
-    os.makedirs(env_dir)
-    print("environments directory has been created!")
-
-
-# Update Docs
-for i, env_spec in tqdm(enumerate(filtered_envs)):
-    print("ID:", env_spec.id)
-    env_type = str(env_spec.module).split(".")[2]
-    try:
-        env = env_spec.module.env()
+for i, name in enumerate(tqdm(names)):
+    env_spec = spec("aec", f"momaland/{name}")
+    with closing(make("aec", env_spec.id)) as env:
         env.reset()
-
-        docstring = env.unwrapped.__doc__
-        if not docstring:
-            docstring = env.unwrapped.__class__.__doc__
-        docstring = trim(docstring)
-
-        # pascal case
-        pascal_env_name = env_spec.id
-        print(pascal_env_name)
-        snake_env_name = pattern.sub("_", pascal_env_name).lower()
-        # remove what is after the last "-" in snake_env_name e.g. "_v0"
-        snake_env_name = snake_env_name[: snake_env_name.rfind("_")]
-        title_env_name = snake_env_name.replace("mo", "mo ").title().replace("Mo ", "MO-").replace("_", "")
-        env_type_title = env_type.replace("_", " ").title()
+        docstring = trim(env.unwrapped.__doc__) or "No information provided"
+        title_env_name = name.replace("mo", "mo ").title().replace("Mo ", "MO-").replace("_", "")
         related_pages_meta = ""
-        if i == 0 or not env_type == str(filtered_envs[i - 1].module).split(".")[2]:
+        if i == 0:
             related_pages_meta = "firstpage:\n"
-        elif i == len(filtered_envs) - 1 or not env_type == str(filtered_envs[i + 1].module).split(".")[2]:
+        elif i == len(names) - 1:
             related_pages_meta = "lastpage:\n"
 
         front_matter = f"""---
@@ -140,15 +81,9 @@ title: {title_env_name}
 {related_pages_meta}---
 """
         title = f"# {title_env_name}"
-        if "rgb_array" in env.metadata["render_modes"] or "crazyrl" in env_type:
-            gif = "```{figure}" + f" ../_static/gifs/{snake_env_name}.gif" + f" \n:width: 200px\n:name: {snake_env_name}\n```"
-        else:
-            gif = ""
-        info = (
-            "This environment is part of the "
-            + f"<a href='..'>{env_type_title} environments</a>."
-            + "Please read that page first for general information."
-        )
+        gif = ""
+        if (docs_dir / "_static" / "gifs" / f"{name}.gif").is_file():
+            gif = f"```{{figure}} ../_static/gifs/{name}.gif\n:width: 200px\n:name: {name}\n```"
         env_table = "|   |   |\n|---|---|\n"
         action_spaces = [env.action_space(agent) for agent in env.possible_agents]
         obs_spaces = [env.observation_space(agent) for agent in env.possible_agents]
@@ -174,25 +109,12 @@ title: {title_env_name}
             rew_space_str = [f"{agent}: {space}" for agent, space in enumerate(rew_spaces)]
         env_table += f"| Reward Space | {rew_space_str} |\n"
 
-        env_table += f"| Import | `momaland.envs.{env_spec.id}` | \n"
+        env_table += f'| Create | `make("aec", "{env_spec.id}")` |\n'
 
-        if docstring is None:
-            docstring = "No information provided"
         all_text = f"""{front_matter}
 {title}
 {gif}
 {env_table}
 {docstring}
 """
-        v_path = os.path.join(
-            os.path.dirname(__file__),
-            "..",
-            "environments",
-            # env_type,
-            snake_env_name + ".md",
-        )
-        file = open(v_path, "w+", encoding="utf-8")
-        file.write(all_text)
-        file.close()
-    except Exception as e:
-        print(e)
+        (env_dir / f"{name}.md").write_text(all_text, encoding="utf-8")

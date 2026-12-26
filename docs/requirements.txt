@@ -2,8 +2,10 @@ cython
 gymnasium
 momaland @ git+https://github.com/Farama-Foundation/MOMAland
 tqdm
-sphinx
+sphinx>=9
 sphinx-autobuild
 myst-parser
 sphinx_github_changelog
-celshast
+celshast>=0.0.4
+sphinx-sitemap>=2.6
+sphinx-markdown-builder>=0.6

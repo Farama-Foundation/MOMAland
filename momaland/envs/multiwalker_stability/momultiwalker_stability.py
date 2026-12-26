@@ -61,7 +61,7 @@ def raw_env(**kwargs):
 
 
 class MOMultiwalkerStability(MOAECEnv, pz_multiwalker):
-    """A sister environment to [MO-Multiwalker](https://momaland.farama.org/environments/momultiwalker), which is the MO adaptation of the [Multiwalker](https://pettingzoo.farama.org/environments/sisl/multiwalker/) environment from PettingZoo.
+    """A multi-objective adaptation of the [Multiwalker](https://pettingzoo.farama.org/environments/sisl/multiwalker/) environment from PettingZoo.
 
     ## Observation Space
     See [PettingZoo documentation](https://pettingzoo.farama.org/environments/sisl/multiwalker/#observation-space).
