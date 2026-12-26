@@ -14,7 +14,7 @@
 
 from __future__ import annotations
 
-import os
+from pathlib import Path
 from typing_extensions import override
 
 import gymnasium
@@ -25,17 +25,32 @@ from gymnasium.utils import EzPickle
 from pettingzoo.utils import AgentSelector, wrappers
 
 from momaland.utils.env import MOAECEnv
+from momaland.utils.rendering import PygameRenderer
 
 
-def get_image(path):
-    """Load an image into a pygame surface."""
-    from os import path as os_path
+_ASSETS = Path(__file__).with_name("assets")
+_CELL = 16
+# The board has a four-pixel rim and eight pixels of padding on the canvas.
+_INSET = 12
 
-    cwd = os_path.dirname(__file__)
-    image = pygame.image.load(cwd + "/" + path)
-    sfc = pygame.Surface(image.get_size(), flags=pygame.SRCALPHA)
-    sfc.blit(image, (0, 0))
-    return sfc
+
+def _empty_board(width, height):
+    """Tile the native board's cells and preserve its rim at any board size."""
+    board = pygame.image.load(_ASSETS / "Connect4Board.png")
+    canvas = pygame.Surface((width * _CELL + 2 * _INSET, height * _CELL + 2 * _INSET))
+    canvas.fill((250, 250, 246))
+
+    # Copy the first cell for each slot and the four-pixel edges for the border.
+    def strips(count, length):
+        yield 8, 0, 4
+        for i in range(count):
+            yield _INSET + i * _CELL, 4, _CELL
+        yield _INSET + count * _CELL, length - 4, 4
+
+    for y, sy, h in strips(height, board.get_height()):
+        for x, sx, w in strips(width, board.get_width()):
+            canvas.blit(board, (x, y), (sx, sy, w, h))
+    return canvas
 
 
 def _make_aec(**kwargs):
@@ -138,7 +153,7 @@ class _MOConnect4(MOAECEnv, EzPickle):
             raise ValueError("Config parameter board_height must be between 4 and 20.")
 
         self.column_objectives = column_objectives
-        self.screen = None
+        self._renderer = None
         self.render_mode = render_mode
         self.screen_scaling = screen_scaling
         self.board_width = board_width
@@ -174,9 +189,6 @@ class _MOConnect4(MOAECEnv, EzPickle):
             ),
             dtype=np.float32,
         )
-
-        if self.render_mode == "human":
-            self.clock = pygame.time.Clock()
 
     @override
     def observe(self, agent):
@@ -272,80 +284,39 @@ class _MOConnect4(MOAECEnv, EzPickle):
         self.move_count = 0
 
     @override
-    def render(self):  # TODO adapt to different board sizes, low priority
+    def render(self):
         if self.render_mode is None:
             gymnasium.logger.warn("You are calling render method without specifying any render mode.")
             return
 
-        screen_width = 99 * self.screen_scaling
-        screen_height = 86 / 99 * screen_width
+        if self._renderer is None:
+            self._background = _empty_board(self.board_width, self.board_height)
+            self._chips = [pygame.image.load(_ASSETS / name) for name in ("C4RedPiece.png", "C4YellowPiece.png")]
+            size = (99 * self.screen_scaling, 86 * self.screen_scaling)
+            self._renderer = PygameRenderer(self.render_mode, size, "Connect Four")
 
-        if self.screen is None:
-            if self.render_mode == "human":
-                # Only initialize the display subsystem on the human render path. pygame.init() also
-                # starts the unused audio mixer and joystick subsystems, whose device enumeration adds
-                # ~0.4s of startup (see Farama-Foundation/MOMAland#71).
-                pygame.display.init()
-                pygame.display.set_caption("Connect Four")
-                self.screen = pygame.display.set_mode((screen_width, screen_height))
-            else:
-                self.screen = pygame.Surface((screen_width, screen_height))
+        canvas = self._background.copy()
+        for index, piece in enumerate(self.board):
+            if piece:
+                row, col = divmod(index, self.board_width)
+                center = (_INSET + col * _CELL + _CELL // 2, _INSET + row * _CELL + _CELL // 2)
+                chip = self._chips[piece - 1]
+                canvas.blit(chip, chip.get_rect(center=center))
 
-        # Load and scale all of the necessary images
-        size_cap = min(screen_width, screen_height)
-        tile_size = (size_cap * 91 / 99) / max(self.board_width, self.board_height)
-
-        red_chip = get_image(os.path.join("img", "C4RedPiece.png"))
-        red_chip = pygame.transform.scale(red_chip, (int(tile_size * (9 / 13)), int(tile_size * (9 / 13))))
-
-        black_chip = get_image(os.path.join("img", "C4BlackPiece.png"))
-        black_chip = pygame.transform.scale(black_chip, (int(tile_size * (9 / 13)), int(tile_size * (9 / 13))))
-
-        cell_img = get_image(os.path.join("img", "c4-empty.png"))
-        cell_img = pygame.transform.scale(cell_img, (int(tile_size), int(tile_size)))
-
-        for i in range(0, self.board_height * self.board_width):
-            self.screen.blit(
-                cell_img,
-                (
-                    (i % self.board_width) * (tile_size) + (tile_size * (4 / 13)),
-                    int(i / self.board_width) * (tile_size) + (tile_size * (4 / 13)),
-                ),
-            )
-
-        # Blit the necessary chips and their positions
-        for i in range(0, self.board_height * self.board_width):
-            if self.board[i] == 1:
-                self.screen.blit(
-                    red_chip,
-                    (
-                        (i % self.board_width) * (tile_size) + (tile_size * (6 / 13)),
-                        int(i / self.board_width) * (tile_size) + (tile_size * (6 / 13)),
-                    ),
-                )
-            elif self.board[i] == 2:
-                self.screen.blit(
-                    black_chip,
-                    (
-                        (i % self.board_width) * (tile_size) + (tile_size * (6 / 13)),
-                        int(i / self.board_width) * (tile_size) + (tile_size * (6 / 13)),
-                    ),
-                )
-
-        if self.render_mode == "human":
-            pygame.event.pump()
-            pygame.display.update()
-            self.clock.tick(self.metadata["render_fps"])
-
-        observation = np.array(pygame.surfarray.pixels3d(self.screen))
-
-        return np.transpose(observation, axes=(1, 0, 2)) if self.render_mode == "rgb_array" else None
+        surface = self._renderer.surface
+        # Match PettingZoo's default frame and avoid stretching tall or wide custom boards.
+        target = surface.get_rect()
+        if (self.board_width, self.board_height) != (7, 6):
+            surface.fill((250, 250, 246))
+            target = canvas.get_rect().fit(target)
+        surface.blit(pygame.transform.scale(canvas, target.size), target)
+        return self._renderer.present(self.metadata["render_fps"])
 
     @override
     def close(self):
-        if self.screen is not None:
-            pygame.quit()
-            self.screen = None
+        if self._renderer is not None:
+            self._renderer.close()
+            self._renderer = None
 
     def more_tokens_in_column(self, column):
         """Returns the agent with more tokens in the given column, or None if they are equal."""
