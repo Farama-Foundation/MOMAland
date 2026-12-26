@@ -1,6 +1,6 @@
 """Generate GIFs for MOMAland environments that support RGB rendering."""
 
-import sys
+import argparse
 from contextlib import closing
 
 from pettingzoo import aec_registry, make
@@ -9,8 +9,8 @@ from PIL import Image
 from momaland.utils.registration import env_id_to_name, normalize_env_id
 
 
-def generate_gif(env_id):
-    """Record up to 100 cycles and save the GIF under the legacy environment name."""
+def generate_gif(env_id, *, output=None):
+    """Record up to 100 cycles. By default the filename uses the legacy environment name."""
     env_id = normalize_env_id(env_id)
     # Some environments reject an unsupported render mode during construction.
     with closing(make("aec", env_id)) as preview:
@@ -18,8 +18,13 @@ def generate_gif(env_id):
             print(f"Skipping {env_id} because it does not support rgb_array rendering.")
             return
 
-    with closing(make("aec", env_id, render_mode="rgb_array")) as env:
-        env.reset()
+    # Beach normally ends after one step. Give the demo time to show movement between sections.
+    kwargs = {"num_timesteps": 40, "num_agents": 60, "capacity": 11} if env_id == "momaland/mobeach-v0" else {}
+    with closing(make("aec", env_id, render_mode="rgb_array", **kwargs)) as env:
+        env.reset(seed=42)
+        for i, agent in enumerate(env.possible_agents):
+            env.action_space(agent).seed(42 + i)
+        duration = round(1000 / env.metadata.get("render_fps", 25))
         frames = []
         for _ in range(100):
             for agent in env.agent_iter(env.num_agents):
@@ -32,14 +37,21 @@ def generate_gif(env_id):
             frames.append(Image.fromarray(env.render()))
 
     if frames:
-        frames[0].save(f"{env_id_to_name(env_id)}.gif", save_all=True, append_images=frames[1:], duration=40, loop=0)
+        frames[0].save(
+            output or f"{env_id_to_name(env_id)}.gif", save_all=True, append_images=frames[1:], duration=duration, loop=0
+        )
 
 
 if __name__ == "__main__":
-    name = sys.argv[1]
-    if name == "all":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("env_id", help="Environment ID, legacy name, or all")
+    parser.add_argument("--output", help="Output GIF path for one environment")
+    args = parser.parse_args()
+    if args.env_id == "all":
+        if args.output:
+            parser.error("--output requires a single environment")
         for env_id in sorted(aec_registry):
             if env_id.startswith("momaland/"):
                 generate_gif(env_id)
     else:
-        generate_gif(name)
+        generate_gif(args.env_id, output=args.output)
