@@ -1,6 +1,6 @@
 [![Python](https://img.shields.io/pypi/pyversions/momaland.svg)](https://pypi.org/project/momaland/)
-[![PyPI](https://badge.fury.io/py/momaland.svg)](https://badge.fury.io/py/momaland)
-![tests](https://github.com/Farama-Foundation/momaland/workflows/Python%20tests/badge.svg)
+[![PyPI version](https://img.shields.io/pypi/v/momaland.svg)](https://pypi.org/project/momaland/)
+[![Tests](https://img.shields.io/github/actions/workflow/status/Farama-Foundation/MOMAland/test.yml?branch=main&label=tests)](https://github.com/Farama-Foundation/MOMAland/actions/workflows/test.yml)
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](https://pre-commit.com/)
 [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 
