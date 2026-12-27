@@ -223,7 +223,7 @@ class _MOBreakthrough(MOAECEnv, EzPickle):
                 if x > 0:
                     if (
                         self._get_square(x - 1, y + move_direction) == 0
-                        or self._get_square(x + 1, y + move_direction) == opp_piece
+                        or self._get_square(x - 1, y + move_direction) == opp_piece
                     ):  # move diagonally to the left possible
                         legal_moves.add(self._move_to_int(x, y, "LEFT"))
         return legal_moves
