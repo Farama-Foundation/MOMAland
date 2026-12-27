@@ -48,11 +48,11 @@ learning = [
     "etils >=1.13.0",
     "supersuit >=3.10.0",
     "tqdm >=4.67.1",
-    "pandas >=2.0.3",
+    "pandas >=2.2.2",
     "matplotlib >=3.10.0",
     # MORL-Baselines needs the pygame-ce fix pinned in requirements-learning.txt.
     "pycddlib==2.1.6",
-    "wandb >=0.16.1",
+    "wandb >=0.17.2",
 ]
 all = [
     "momaland[learning]",
