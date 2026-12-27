@@ -11,7 +11,7 @@ authors = [
     {name="Florian Felten", email="ffelten@mavt.ethz.ch"},
     {name="Roxana Radulescu", email="r.t.radulescu@uu.nl"},
 ]
-license = { text = "GNU General Public License v3.0" }
+license = { text = "MIT" }
 keywords = ["Reinforcement Learning", "Multi-Objective", "Multi-Agent", "RL", "AI", "gymnasium", "pettingzoo"]
 classifiers = [
     "Development Status :: 4 - Beta",  # change to `5 - Production/Stable` when ready
