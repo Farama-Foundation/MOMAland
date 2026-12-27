@@ -1,0 +1,4 @@
+# Add MORL-Baselines back to the learning extra once LucasAlegre/morl-baselines#198 is released.
+# Its PyPI releases currently require classic pygame, which overwrites pygame-ce.
+mo-gymnasium>=1.3.3
+morl-baselines[all] @ https://github.com/LucasAlegre/morl-baselines/archive/4a6d3aac7cbc870eb3fdf5741a01ffcaa293dfcf.tar.gz

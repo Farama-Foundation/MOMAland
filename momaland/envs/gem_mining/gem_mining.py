@@ -24,33 +24,18 @@ from momaland.utils.conversions import mo_parallel_to_aec
 from momaland.utils.env import MOParallelEnv
 
 
-def parallel_env(**kwargs):
-    """Parallel env factory function for the gem mining domain."""
-    return raw_env(**kwargs)
-
-
-def env(**kwargs):
-    """Auto-wrapper for the MO Gem Mining problem.
-
-    Args:
-        **kwargs: keyword args to forward to the parallel_env function
-
-    Returns:
-        A fully wrapped AEC env
-    """
-    env = parallel_env(**kwargs)
+def _make_aec(**kwargs):
+    env = _MOGemMining(**kwargs)
     env = mo_parallel_to_aec(env)
-    # this wrapper helps error handling for discrete action spaces
     env = wrappers.AssertOutOfBoundsWrapper(env)
     return env
 
 
-def raw_env(**kwargs):
-    """Env factory function for the gem mining domain."""
-    return MOGemMining(**kwargs)
+def _make_parallel(**kwargs):
+    return _MOGemMining(**kwargs)
 
 
-class MOGemMining(MOParallelEnv, EzPickle):
+class _MOGemMining(MOParallelEnv, EzPickle):
     """Environment for MO-GemMining domain.
 
     ## Observation Space

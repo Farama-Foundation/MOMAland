@@ -1,12 +1,16 @@
 """MO Breakthrough check."""
 
 import numpy as np
-from breakthrough import MOBreakthrough
+from pettingzoo import make
+
+import momaland  # noqa: F401 - register environments
 
 
 def check_env():
     """Check the environment."""
-    environment = MOBreakthrough(board_width=6, board_height=6, num_objectives=4, render_mode="ansi")
+    environment = make(
+        "aec", "momaland/mobreakthrough-v0", board_width=6, board_height=6, num_objectives=4, render_mode="ansi"
+    ).unwrapped
     environment.reset(seed=42)
 
     for agent in environment.agent_iter():

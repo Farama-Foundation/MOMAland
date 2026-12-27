@@ -6,17 +6,15 @@ import pickle
 
 import pytest
 from gymnasium.utils.env_checker import data_equivalence
+from pettingzoo import aec_registry, make
 from pettingzoo.test.seed_test import seed_action_spaces, seed_observation_spaces
 
-from momaland.utils.all_modules import all_environments
+import momaland  # noqa: F401 - register environments
 
 
-ALL_ENVS = list(all_environments.items())
-
-
-@pytest.mark.parametrize(("name", "env_module"), ALL_ENVS)
-def test_pickle_env(name, env_module):
-    env1 = env_module.env(render_mode="human")
+@pytest.mark.parametrize("env_id", sorted(key for key in aec_registry if key.startswith("momaland/")))
+def test_pickle_env(env_id):
+    env1 = make("aec", env_id, render_mode=None)
     env2 = pickle.loads(pickle.dumps(env1))
 
     env1.reset(seed=42)

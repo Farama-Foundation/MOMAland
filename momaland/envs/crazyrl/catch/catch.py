@@ -10,47 +10,18 @@ from momaland.envs.crazyrl.crazyRL_base import FPS, CrazyRLBaseParallelEnv
 from momaland.utils.conversions import mo_parallel_to_aec
 
 
-def env(*args, **kwargs):
-    """Returns the wrapped environment in `AEC` format.
-
-    Args:
-        **kwargs: keyword args to forward to the raw_env function.
-
-    Returns:
-        A wrapped AEC env.
-    """
-    env = raw_env(*args, **kwargs)
+def _make_aec(**kwargs):
+    env = _Catch(**kwargs)
     env = mo_parallel_to_aec(env)
     env = AssertOutOfBoundsWrapper(env)
     return env
 
 
-def parallel_env(*args, **kwargs):
-    """Returns the wrapped env in `parallel` format.
-
-    Args:
-        **kwargs: keyword args to forward to the raw_env function.
-
-    Returns:
-        A parallel env.
-    """
-    env = raw_env(*args, **kwargs)
-    return env
+def _make_parallel(**kwargs):
+    return _Catch(**kwargs)
 
 
-def raw_env(*args, **kwargs):
-    """Returns the environment in `Parallel` format.
-
-    Args:
-        **kwargs: keyword args to forward to create the `Catch` environment.
-
-    Returns:
-        A raw env.
-    """
-    return Catch(*args, **kwargs)
-
-
-class Catch(CrazyRLBaseParallelEnv, EzPickle):
+class _Catch(CrazyRLBaseParallelEnv, EzPickle):
     """A `Parallel` environment where drones learn how to surround a moving target trying to escape.
 
     ## Observation Space
@@ -160,7 +131,9 @@ class Catch(CrazyRLBaseParallelEnv, EzPickle):
 
 
 if __name__ == "__main__":
-    prll_env = Catch(render_mode="human")
+    from pettingzoo import make
+
+    prll_env = make("parallel", "momaland/catch-v0", render_mode="human")
 
     observations, infos = prll_env.reset()
 

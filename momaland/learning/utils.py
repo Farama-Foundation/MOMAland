@@ -5,7 +5,6 @@ import os
 import subprocess
 
 import numpy as np
-import requests
 
 
 def mkdir_p(path):
@@ -48,6 +47,8 @@ def autotag():
 
         git_commit = subprocess.check_output(["git", "rev-parse", "--verify", "HEAD"]).decode("ascii").strip()
         try:
+            import requests
+
             # try finding the pull request number on github
             prs = requests.get(f"https://api.github.com/search/issues?q=repo:Farama-Foundation/momaland+is:pr+{git_commit}")
             if prs.status_code == 200:

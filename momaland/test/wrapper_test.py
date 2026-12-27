@@ -1,14 +1,15 @@
 """Testing file for the wrappers."""
 
 import numpy as np
+from pettingzoo import make
 
 import momaland.utils.aec_wrappers as AECWrappers
 import momaland.utils.parallel_wrappers as ParallelWrappers
 
 
-def aec_linearization_test(env_module):
+def aec_linearization_test(env_id):
     """Test to see if rewards have been scalarized for the given agents."""
-    env = env_module.env()
+    env = make("aec", env_id)
     weights = {
         env.possible_agents[0]: np.random.dirichlet(np.ones(env.reward_space(env.possible_agents[0]).shape[0]), size=1)[0],
         env.possible_agents[1]: np.random.dirichlet(np.ones(env.reward_space(env.possible_agents[1]).shape[0]), size=1)[0],
@@ -27,7 +28,7 @@ def aec_linearization_test(env_module):
     env.close()
 
 
-def aec_normalization_test(env_module):
+def aec_normalization_test(env_id):
     """Soft test unit. No assertions.
 
     This test unit is used to check if the API breaks when the wrapper is
@@ -35,7 +36,7 @@ def aec_normalization_test(env_module):
 
     This code can be taken as example on how to build the `weights` dict.
     """
-    env = env_module.env()
+    env = make("aec", env_id)
     for agent in env.possible_agents:
         for idx in range(env.reward_space(agent).shape[0]):
             env = AECWrappers.NormalizeReward(env, agent, idx)
@@ -50,9 +51,9 @@ def aec_normalization_test(env_module):
     env.close()
 
 
-def parallel_linearization_test(env_module):
+def parallel_linearization_test(env_id):
     """Test to see if rewards have been scalarized for the given agents."""
-    env = env_module.parallel_env()
+    env = make("parallel", env_id)
     weights = {
         env.possible_agents[0]: np.random.dirichlet(np.ones(env.reward_space(env.possible_agents[0]).shape[0]), size=1)[0],
         env.possible_agents[1]: np.random.dirichlet(np.ones(env.reward_space(env.possible_agents[1]).shape[0]), size=1)[0],
@@ -68,7 +69,7 @@ def parallel_linearization_test(env_module):
     env.close()
 
 
-def parallel_normalization_test(env_module):
+def parallel_normalization_test(env_id):
     """Soft test unit. No assertions.
 
     This test unit is used to check if the API breaks when the wrapper is
@@ -77,7 +78,7 @@ def parallel_normalization_test(env_module):
 
     This code can be taken as example on how to build the `weights` dict.
     """
-    env = env_module.parallel_env()
+    env = make("parallel", env_id)
     for agent in env.possible_agents:
         for idx in range(env.reward_space(agent).shape[0]):
             env = ParallelWrappers.NormalizeReward(env, agent, idx)
@@ -88,12 +89,12 @@ def parallel_normalization_test(env_module):
     env.close()
 
 
-def parallel_centralized_agent_test(env_module):
+def parallel_centralized_agent_test(env_id):
     """Soft test unit. No assertions.
 
     This test unit is used to check if the API breaks when the central agent wrapper is applied.
     """
-    env = env_module.parallel_env()
+    env = make("parallel", env_id)
     env = ParallelWrappers.CentraliseAgent(env)
     observation, info = env.reset(seed=42)
     done = False
@@ -104,34 +105,34 @@ def parallel_centralized_agent_test(env_module):
     env.close()
 
 
-def aec_test(env_module):
+def aec_test(env_id):
     """Testing for the following wrappers for AEC:
     - Normalization
     - Linear Scalarization
     """
-    aec_normalization_test(env_module)
-    aec_linearization_test(env_module)
+    aec_normalization_test(env_id)
+    aec_linearization_test(env_id)
     print("Passed AEC wrapper test")
 
 
-def parallel_test(env_module):
+def parallel_test(env_id):
     """Testing for the following wrappers for Parallel:
     - Normalization
     - Linear Scalarization
     """
-    parallel_normalization_test(env_module)
-    parallel_linearization_test(env_module)
+    parallel_normalization_test(env_id)
+    parallel_linearization_test(env_id)
     print("Passed Parallel wrapper test")
 
 
-def central_agent_test(env_module):
+def central_agent_test(env_id):
     """Testing for the CentralisedAgent wrapper for Parallel."""
-    parallel_centralized_agent_test(env_module)
+    parallel_centralized_agent_test(env_id)
     print("Passed Centralized Agent Parallel wrapper test")
 
 
-def wrapper_test(env_module):
+def wrapper_test(env_id):
     """Wrapper testing for AEC and Parallel environments."""
-    aec_test(env_module)
-    parallel_test(env_module)
-    central_agent_test(env_module)
+    aec_test(env_id)
+    parallel_test(env_id)
+    central_agent_test(env_id)

@@ -45,34 +45,18 @@ ACTIONS = {
 }
 
 
-def parallel_env(**kwargs):
-    """Parallel env factory function for the item gathering problem."""
-    return raw_env(**kwargs)
-
-
-def env(**kwargs):
-    """Autowrapper for the item gathering problem.
-
-    Args:
-        **kwargs: keyword args to forward to the parallel_env function
-
-    Returns:
-        A fully wrapped env
-    """
-    env = raw_env(**kwargs)
+def _make_aec(**kwargs):
+    env = _MOItemGathering(**kwargs)
     env = mo_parallel_to_aec(env)
-
-    # this wrapper helps error handling for discrete action spaces
     env = wrappers.AssertOutOfBoundsWrapper(env)
     return env
 
 
-def raw_env(**kwargs):
-    """Env factory function for the item gathering problem."""
-    return MOItemGathering(**kwargs)
+def _make_parallel(**kwargs):
+    return _MOItemGathering(**kwargs)
 
 
-class MOItemGathering(MOParallelEnv, EzPickle):
+class _MOItemGathering(MOParallelEnv, EzPickle):
     """A `Parallel` multi-objective environment of the Item Gathering problem.
 
     ## Observation Space

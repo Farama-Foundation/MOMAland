@@ -26,10 +26,20 @@ jobs:
       run: |
         pip install uv
         sudo apt-get update
-        sudo apt-get install libglu1-mesa-dev libgl1-mesa-dev libosmesa6-dev xvfb patchelf ffmpeg cmake swig libgmp-dev
-        # Remove the CI pin once LucasAlegre/morl-baselines#198 is released.
-        uv pip install --system -e ".[all,testing]" \
-          "morl-baselines @ https://github.com/LucasAlegre/morl-baselines/archive/4a6d3aac7cbc870eb3fdf5741a01ffcaa293dfcf.tar.gz"
+        sudo apt-get install libglu1-mesa-dev libgl1-mesa-dev libosmesa6-dev xvfb patchelf ffmpeg cmake swig libgmp-dev libjpeg-dev
+        uv pip install --system -e ".[all,testing]" -r requirements-learning.txt
+        uv pip check --system
+    - name: Check pygame-ce installation
+      run: |
+        python - <<'PYTHON'
+        from importlib.metadata import packages_distributions
+
+        import pygame
+
+        providers = packages_distributions()["pygame"]
+        assert providers == ["pygame-ce"], providers
+        assert pygame.IS_CE
+        PYTHON
     - name: Full Python tests
       run: |
-        pytest tests/test_envs.py
+        pytest tests

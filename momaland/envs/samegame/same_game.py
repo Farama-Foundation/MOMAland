@@ -40,38 +40,13 @@ from pettingzoo.utils import AgentSelector, wrappers
 from momaland.utils.env import MOAECEnv
 
 
-def env(**kwargs):
-    """Returns the wrapped MOSameGame environment in `AEC` format.
-
-    Args:
-        **kwargs: keyword args to forward to the raw_env function
-
-    Returns:
-        A fully wrapped AEC env
-    """
-    env = raw_env(**kwargs)
-    # This wrapper terminates the game with the current player losing in case of illegal values.
-    # env = wrappers.TerminateIllegalWrapper(env, illegal_reward=-1)
-    # Asserts if the action given to step is outside the action space.
+def _make_aec(**kwargs):
+    env = _MOSameGame(**kwargs)
     env = wrappers.AssertOutOfBoundsWrapper(env)
-    # Checks if function calls or attribute access are in a disallowed order.
-    # env = wrappers.OrderEnforcingWrapper(env)
     return env
 
 
-def raw_env(**kwargs):
-    """Returns the MOBreakthrough environment in `AEC` format.
-
-    Args:
-        **kwargs: keyword args to forward to create the `MOBreakthrough` environment.
-
-    Returns:
-        A raw env.
-    """
-    return MOSameGame(**kwargs)
-
-
-class MOSameGame(MOAECEnv, EzPickle):
+class _MOSameGame(MOAECEnv, EzPickle):
     """Multi-objective Multi-agent SameGame.
 
     MO-SameGame is a multi-objective, multi-agent variant of the single-player, single-objective turn-based puzzle
@@ -270,7 +245,7 @@ class MOSameGame(MOAECEnv, EzPickle):
         board = self.gameinfo["board"][self.gameinfo["curmove"]]
         for index, value in np.ndenumerate(board):
             x, y = index
-            if board[x][y] != MOSameGame.BLANK and len(self._get_group(x, y)) > 1:
+            if board[x][y] != _MOSameGame.BLANK and len(self._get_group(x, y)) > 1:
                 legal_moves.add(self._move_to_int(x, y))
         return legal_moves
 
@@ -400,7 +375,7 @@ class MOSameGame(MOAECEnv, EzPickle):
         """Prints the board in a human-readable format."""
         for row in range(self.gameinfo["boardrows"]):
             for col in range(self.gameinfo["boardcols"]):
-                if self.gameinfo["board"][self.gameinfo["curmove"]][col][row] == MOSameGame.BLANK:
+                if self.gameinfo["board"][self.gameinfo["curmove"]][col][row] == _MOSameGame.BLANK:
                     print(".  ", end="")
                 else:
                     print(
@@ -468,7 +443,7 @@ class MOSameGame(MOAECEnv, EzPickle):
         for col in range(self.gameinfo["boardcols"]):
             for row in range(self.gameinfo["boardrows"]):
                 colorNo = board[col][row]
-                if colorNo == MOSameGame.BLANK:
+                if colorNo == _MOSameGame.BLANK:
                     continue
                 else:
                     colorNo -= 1
@@ -524,7 +499,7 @@ class MOSameGame(MOAECEnv, EzPickle):
         self.gameinfo["color"][self.gameinfo["curmove"]] = group_color
         for n in group:
             col, row = n
-            newstate[col][row] = MOSameGame.BLANK
+            newstate[col][row] = _MOSameGame.BLANK
             affectedcols[col] = None
 
         # second, fill the gaps in the affected columns
@@ -532,9 +507,9 @@ class MOSameGame(MOAECEnv, EzPickle):
 
         for col in affectedcols:
             # create a column of empty cells
-            occupiedrows = [MOSameGame.BLANK] * self.gameinfo["boardrows"]
+            occupiedrows = [_MOSameGame.BLANK] * self.gameinfo["boardrows"]
             for row in range(0, self.gameinfo["boardrows"]):
-                if newstate[col][row] != MOSameGame.BLANK:
+                if newstate[col][row] != _MOSameGame.BLANK:
                     occupiedrows.append(newstate[col][row])
             # get last self.gameinfo['boardrows'] elements, which should
             # correspond to the actually used cells
@@ -546,10 +521,10 @@ class MOSameGame(MOAECEnv, EzPickle):
         occupiedcols = []
         for col in range(0, self.gameinfo["boardcols"]):
             # if lowest cell is not blank, column is not empty
-            if newstate[col][self.gameinfo["boardrows"] - 1] != MOSameGame.BLANK:
+            if newstate[col][self.gameinfo["boardrows"] - 1] != _MOSameGame.BLANK:
                 occupiedcols.append(newstate[col])
 
-        occupiedcols.extend([[MOSameGame.BLANK] * self.gameinfo["boardrows"] for x in range(self.gameinfo["boardcols"])])
+        occupiedcols.extend([[_MOSameGame.BLANK] * self.gameinfo["boardrows"] for x in range(self.gameinfo["boardcols"])])
         newstate = occupiedcols[: self.gameinfo["boardcols"]]
 
         # this becomes the current state

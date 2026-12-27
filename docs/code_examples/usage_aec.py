@@ -1,7 +1,9 @@
-from pettingzoo.atari import space_invaders_v2
+import pettingzoo
+
+import momaland  # noqa: F401 - register environments
 
 
-env = space_invaders_v2.env(render_mode="human")
+env = pettingzoo.make("aec", "momaland/mopistonball-v0", render_mode="human")
 env.reset(seed=42)
 
 for agent in env.agent_iter():
