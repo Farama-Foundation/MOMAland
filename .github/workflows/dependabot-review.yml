@@ -44,7 +44,7 @@ jobs:
                   try:
                       with urllib.request.urlopen(request, timeout=30) as response:
                           return json.load(response)
-                  except (urllib.error.URLError, TimeoutError) as error:
+                  except (urllib.error.URLError, ConnectionError, TimeoutError) as error:
                       if not retry or attempt == max_retries:
                           raise
                       delay = 2 ** (attempt + 1)
