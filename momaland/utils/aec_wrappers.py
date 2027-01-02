@@ -20,16 +20,23 @@ class RecordEpisodeStatistics(BaseWrapper):
         self.episode_rewards = {agent: 0 for agent in self.possible_agents}
         self.episode_lengths = {agent: 0 for agent in self.possible_agents}
 
-    def last(self, observe: bool = True):
-        """Receives the latest observation from the environment, recording episode statistics."""
-        obs, rews, terminated, truncated, infos = super().last(observe=observe)
-        for agent in self.env.possible_agents:
-            self.episode_rewards[agent] += rews
+    def step(self, action):
+        """Steps through the environment, recording the rewards of every agent and the length of the acting agent."""
+        agent = self.env.agent_selection
+        if not (self.env.terminations[agent] or self.env.truncations[agent]):
             self.episode_lengths[agent] += 1
+        super().step(action)
+        # `rewards` holds the reward of every agent for this step only; `last()` returns a sum since the agent last acted.
+        for rewarded_agent, reward in self.env.rewards.items():
+            self.episode_rewards[rewarded_agent] = self.episode_rewards[rewarded_agent] + reward
+
+    def last(self, observe: bool = True):
+        """Receives the latest observation from the environment, adding the episode statistics when the agent is done."""
+        obs, rews, terminated, truncated, infos = super().last(observe=observe)
         if terminated or truncated:
             infos["episode"] = {
-                "r": self.episode_rewards,
-                "l": self.episode_lengths,
+                "r": dict(self.episode_rewards),
+                "l": dict(self.episode_lengths),
             }
         return obs, rews, terminated, truncated, infos
 
@@ -108,6 +115,17 @@ class NormalizeReward(BaseWrapper):
         self.returns = np.array([0.0])
         self.gamma = gamma
         self.epsilon = epsilon
+        self._normalized = None
+
+    def step(self, action):
+        """Steps through the environment, so the next call to `last()` normalizes a new reward."""
+        self._normalized = None
+        super().step(action)
+
+    def reset(self, seed: Optional[int] = None, options: Optional[dict] = None):
+        """Resets the environment, so the next call to `last()` normalizes a new reward."""
+        self._normalized = None
+        super().reset(seed, options)
 
     def last(self, observe: bool = True):
         """Steps through the environment, normalizing the rewards returned."""
@@ -115,17 +133,21 @@ class NormalizeReward(BaseWrapper):
         if self.agent != self.env.agent_selection:
             return observation, rewards, terminations, truncation, infos
 
-        # Extracts the objective value to normalize
-        to_normalize = rewards[self.idx] if isinstance(rewards, np.ndarray) else rewards  # array vs float
+        # `last()` can be called several times per step: update the statistics once and repeat the result
+        if self._normalized is None:
+            # Extracts the objective value to normalize
+            to_normalize = rewards[self.idx] if isinstance(rewards, np.ndarray) else rewards  # array vs float
 
-        self.returns = self.returns * self.gamma * (1 - terminations) + to_normalize
+            self.returns = self.returns * self.gamma * (1 - terminations) + to_normalize
 
-        # Defer normalization to gym implementation
-        to_normalize = self.normalize(to_normalize)
+            # Defer normalization to gym implementation
+            self._normalized = self.normalize(to_normalize)
+        to_normalize = self._normalized
 
         # Injecting the normalized objective value back into the reward vector
         # array vs float
         if isinstance(rewards, np.ndarray):
+            rewards = rewards.copy()  # the env's own reward array, which must not change
             rewards[self.idx] = to_normalize
         else:
             rewards = to_normalize
